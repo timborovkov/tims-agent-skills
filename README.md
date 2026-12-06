@@ -48,6 +48,8 @@ For hosted agents, see [Cloud installation](CLOUD-INSTALL.md).
 | [timb-untangle-codebase](timb-untangle-codebase/SKILL.md) | Perform an explicitly requested structural cleanup of a whole codebase. |
 | [timb-upstream-sync](timb-upstream-sync/SKILL.md) | Merge or rebase upstream while preserving both sides' intent. |
 | [timb-finnish](timb-finnish/SKILL.md) | Write, translate, proofread, and naturalize Finnish. |
+| [timb-writing](timb-writing/SKILL.md) | Draft and line-edit English emails, reports, and essays. |
+| [timb-scope](timb-scope/SKILL.md) | Critique or rewrite the structure of a draft, from its opening to its ending. |
 | [timb-x](timb-x/SKILL.md) | Draft and edit X posts, replies, threads, and content plans. |
 
 Folder names are the entry points. The installer removes old alias symlinks
