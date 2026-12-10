@@ -2,7 +2,8 @@
 
 Reusable agent skills for coding, design, writing, and shipping. This repository
 owns the `timb-*` workflows and links them into Claude Code, Cursor, Codex,
-OpenCode, and Hermes. Third-party skills stay with their upstream publishers.
+OpenCode, Hermes, and Antigravity. Third-party skills stay with their upstream
+publishers.
 
 The `timb-` prefix identifies the collection. Skills use the invoking user's
 context; personal history and machine-specific settings belong outside them.
@@ -25,6 +26,7 @@ directories. Re-running it is safe.
 | Codex | `~/.codex/skills` |
 | OpenCode | `~/.config/opencode/skills` |
 | Hermes, when installed | `~/.hermes/skills` |
+| Antigravity, when installed | `~/.gemini/config/skills` |
 
 The installer normally uses its own checkout. From a disposable Codex worktree,
 it falls back to `~/Desktop/Projects/personal-skills` so links survive worktree

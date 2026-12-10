@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# sync-global-skills.sh — make Claude, Cursor, Codex, OpenCode, and Hermes share skills.
+# sync-global-skills.sh — make Claude, Cursor, Codex, OpenCode, Hermes, and Antigravity share skills.
 #
 # For each skill name found in any configured skills directory, choose the
 # original directory and symlink the other tools to it. If a skill physically
@@ -36,6 +36,10 @@ if [[ -d "${HOME}/.hermes" ]]; then
   ROOTS+=("${HOME}/.hermes/skills")
 fi
 
+if [[ -d "${HOME}/.gemini/config" ]]; then
+  ROOTS+=("${HOME}/.gemini/config/skills")
+fi
+
 apply=1
 case "${1:-}" in
   --dry-run)
@@ -55,6 +59,7 @@ Discovers skill folders in:
   ~/.codex/skills
   ~/.config/opencode/skills
   ~/.hermes/skills          (when ~/.hermes exists)
+  ~/.gemini/config/skills   (Antigravity, when ~/.gemini/config exists)
 
 For each skill name, finds one original directory and symlinks the other tool
 directories to it. Refuses to overwrite regular files or reconcile multiple

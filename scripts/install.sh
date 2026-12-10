@@ -11,6 +11,7 @@
 #   ~/.codex/skills/<skill-name>            (Codex)
 #   ~/.config/opencode/skills/<skill-name>  (OpenCode)
 #   ~/.hermes/skills/<skill-name>           (Hermes, if ~/.hermes exists)
+#   ~/.gemini/config/skills/<skill-name>    (Antigravity, if ~/.gemini/config exists)
 #
 # Idempotent: skipping skills already symlinked correctly. Re-run any time
 # you add a new skill folder here to fan it out to every configured tool.
@@ -51,6 +52,11 @@ TARGETS=(
 if [[ -d "${HOME}/.hermes" ]]; then
   mkdir -p "${HOME}/.hermes/skills"
   TARGETS+=("${HOME}/.hermes/skills")
+fi
+
+if [[ -d "${HOME}/.gemini/config" ]]; then
+  mkdir -p "${HOME}/.gemini/config/skills"
+  TARGETS+=("${HOME}/.gemini/config/skills")
 fi
 
 if [[ ! -d "${SOURCE_DIR}" ]]; then
