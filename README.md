@@ -170,6 +170,75 @@ bunx skills@latest add latent-spaces/brag --skill brag brag-slim -g
 In an existing Remotion project, `npx remotion skills add` is the native
 installation route. Keep Remotion dependencies in that project.
 
+### MCP servers
+
+Skills give guidance; these MCP servers give agents live access to the services
+behind them. Configure all four in every agent you use. Skill installation and
+sync do not configure MCP.
+
+| Server | Use it for | Endpoint | Authentication |
+|---|---|---|---|
+| [Railway](https://docs.railway.com/reference/mcp-server) | Projects, deployments, variables, logs, and metrics. Pairs with `use-railway`. | `railway mcp` (stdio) | `railway login` |
+| [Cloudflare](https://developers.cloudflare.com/agents/model-context-protocol/) | Workers, DNS, and account resources. | `https://mcp.cloudflare.com/mcp` | OAuth on first use |
+| [treg](https://treg.to) | External data and generative tools. Pairs with `treg`. | `https://treg.to/mcp/` | `Authorization: Bearer <token>` header |
+| [CodeRabbit](https://www.coderabbit.ai) | Reviews, pull requests, and review findings. | `https://mcp.coderabbit.ai/` | OAuth on first use |
+
+**Claude Code** (user scope, all projects):
+
+```bash
+claude mcp add --scope user railway -- railway mcp
+claude mcp add --scope user --transport http cloudflare https://mcp.cloudflare.com/mcp
+claude mcp add --scope user --transport http treg https://treg.to/mcp/ --header "Authorization: Bearer $TREG_TOKEN"
+claude mcp add --scope user --transport http coderabbit https://mcp.coderabbit.ai/
+claude mcp list
+```
+
+Complete OAuth with `/mcp` in a Claude Code session.
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.railway]
+command = "railway"
+args = ["mcp"]
+
+[mcp_servers.cloudflare]
+url = "https://mcp.cloudflare.com/mcp"
+
+[mcp_servers.treg]
+url = "https://treg.to/mcp/"
+
+[mcp_servers.treg.http_headers]
+Authorization = "Bearer <token>"
+
+[mcp_servers.coderabbit]
+url = "https://mcp.coderabbit.ai/"
+```
+
+**Antigravity** (`~/.gemini/config/mcp_config.json`). Use absolute paths and
+set `PATH` for stdio servers. Antigravity started from Finder does not load
+your shell profile, so tools installed with nvm are not on its `PATH`.
+
+```json
+{
+  "mcpServers": {
+    "railway": {
+      "command": "/absolute/path/to/railway",
+      "args": ["mcp"],
+      "env": { "PATH": "/absolute/path/to/node/bin:/usr/local/bin:/usr/bin:/bin" }
+    },
+    "cloudflare": { "url": "https://mcp.cloudflare.com/mcp" },
+    "treg": {
+      "url": "https://treg.to/mcp/",
+      "headers": { "Authorization": "Bearer <token>" }
+    },
+    "coderabbit": { "url": "https://mcp.coderabbit.ai/" }
+  }
+}
+```
+
+Keep tokens in local config only; never commit them to this repository.
+
 ### Deployment and operations
 
 **Railway is the default deployment platform for this collection.** The

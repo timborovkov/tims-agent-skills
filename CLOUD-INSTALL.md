@@ -106,6 +106,7 @@ the cloud environment:
 | Playwright CLI | `npm install -g @playwright/cli@latest`, plus an available browser. Verify with `playwright-cli --help` and a disposable browser session. |
 | `brag` | Node.js 22+, FFmpeg/FFprobe, Chrome, and Hyperframes (`npm install -g hyperframes`). Run `hyperframes doctor`. |
 | Cloudflare / Railway | Install and authenticate the relevant CLI in the cloud. Use `cf` for Cloudflare unless the project has Wrangler configuration. |
+| MCP servers | Configure Railway, Cloudflare, treg, and CodeRabbit in the cloud agent where it supports MCP. See [MCP servers](README.md#mcp-servers) for endpoints. Supply tokens through the platform's secret store. |
 
 Use the cloud OS's installation instructions. Mac Homebrew commands and Mac-only
 binaries are not portable to a Linux cloud machine.
