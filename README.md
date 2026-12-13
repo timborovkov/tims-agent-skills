@@ -29,8 +29,8 @@ directories. Re-running it is safe.
 | Antigravity, when installed | `~/.gemini/config/skills` |
 
 From a Codex worktree, the installer falls back to
-`~/Desktop/Projects/tims-agent-skills`. Set `PERSONAL_SKILLS_SOURCE_DIR` to use
-another checkout.
+`~/Desktop/Projects/tims-agent-skills`, or the old `personal-skills` name. Set
+`PERSONAL_SKILLS_SOURCE_DIR` to use another checkout.
 
 After pulling updates or changing skills in another tool, run:
 

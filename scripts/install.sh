@@ -3,6 +3,7 @@
 #
 # Source of truth: the stable tims-agent-skills checkout. Running this script
 # from a disposable Codex worktree falls back to ~/Desktop/Projects/tims-agent-skills
+# (or the old personal-skills name)
 # so global skill links do not point at a worktree that may be deleted.
 # Symlink targets:
 #   ~/.agents/skills/<skill-name>           (shared discovery)
@@ -20,7 +21,11 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-DEFAULT_SOURCE_DIR="${HOME}/Desktop/Projects/tims-agent-skills"
+# Stable checkouts to try, newest name first. personal-skills is the old clone name.
+DEFAULT_SOURCE_DIRS=(
+  "${HOME}/Desktop/Projects/tims-agent-skills"
+  "${HOME}/Desktop/Projects/personal-skills"
+)
 SOURCE_DIR="${PERSONAL_SKILLS_SOURCE_DIR:-${REPO_DIR}}"
 
 has_skills() {
@@ -29,14 +34,21 @@ has_skills() {
 }
 
 if [[ -z "${PERSONAL_SKILLS_SOURCE_DIR:-}" && "${REPO_DIR}" == "${HOME}/.codex/worktrees/"* && "${PERSONAL_SKILLS_ALLOW_WORKTREE_SOURCE:-}" != "1" ]]; then
-  if has_skills "${DEFAULT_SOURCE_DIR}"; then
-    SOURCE_DIR="${DEFAULT_SOURCE_DIR}"
+  stable_dir=""
+  for candidate in "${DEFAULT_SOURCE_DIRS[@]}"; do
+    if has_skills "${candidate}"; then
+      stable_dir="${candidate}"
+      break
+    fi
+  done
+  if [[ -n "${stable_dir}" ]]; then
+    SOURCE_DIR="${stable_dir}"
     echo "running from Codex worktree; using stable source: ${SOURCE_DIR}"
     echo "set PERSONAL_SKILLS_ALLOW_WORKTREE_SOURCE=1 to install from this worktree"
     echo
   else
     echo "error: refusing to install skills from disposable Codex worktree: ${REPO_DIR}" >&2
-    echo "       stable source not found at ${DEFAULT_SOURCE_DIR}" >&2
+    echo "       stable source not found at: ${DEFAULT_SOURCE_DIRS[*]}" >&2
     echo "       set PERSONAL_SKILLS_SOURCE_DIR=/path/to/tims-agent-skills or PERSONAL_SKILLS_ALLOW_WORKTREE_SOURCE=1" >&2
     exit 1
   fi
