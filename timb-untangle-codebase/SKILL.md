@@ -1,11 +1,6 @@
 ---
 name: timb-untangle-codebase
-description: >-
-  Untangle a whole codebase in one pass, so agents working in it read less
-  per change, break less without noticing, and debug faster. Use for
-  "untangle the codebase," "untangle-codebase," or a thorough structural
-  refactor of the whole repo. Skip targeted bug fixes, new features, and
-  ordinary local refactors unless the user asks to untangle.
+description: Restructure a whole codebase in one pass so related code changes together.
 disable-model-invocation: true
 argument-hint: "[optional area or concern to focus on]"
 ---
@@ -16,13 +11,6 @@ Start a thorough refactor of this codebase and complete it to the end.
 
 Treat this as a goal.
 
-**Why do this at all?**
-
-- **Better output:** agents write better code in a well-structured codebase.
-- **Cheaper & faster changes:** agents spend fewer tokens searching and more on the problem.
-- **Fewer silent breaks:** agents break less without noticing.
-- **Faster debugging:** agents find root causes faster.
-
 **1. Ask**
 
 Besides untangling the codebase, there are two other things you may do:
@@ -30,7 +18,7 @@ Besides untangling the codebase, there are two other things you may do:
 | Addition | What it does |
 | --- | --- |
 | **Comments** | Remove comments that only restate the code. |
-| **Tests** | Remove tests that wouldn't catch a real bug, and fix the ones that fail without one. |
+| **Tests** | Remove tests that wouldn't catch a real bug, and fix the ones that fail without one. Follow `timb-test-strategy`. |
 
 List these (with their exact descriptions) for the user and ask which ones to do. Then do only those.
 
@@ -84,7 +72,7 @@ If the user chose Comments:
 
 - Comments that restate the implementation, like `// sort first so the binary search works`, only change when it does, so they have no reason of their own to change. Remove them, even if they're phrased as a why.
 - Comments about something outside the code, like `// the proxy drops websockets, so we poll`, change when that does, and the code can't show it. Keep them.
-- Comments that explain a workaround om the codebase, like `// wait 100ms because the cache isn't ready yet`, only change when the problem behind the workaround does. They go when the redesign removes that problem.
+- Comments that explain a workaround in the codebase, like `// wait 100ms because the cache isn't ready yet`, only change when the problem behind the workaround does. They go when the redesign removes that problem.
 
 If the user chose Tests, do this last, because tests are your regression safety net. A test should fail on a regression, and only then:
 

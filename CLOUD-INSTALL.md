@@ -2,7 +2,7 @@
 
 The local `scripts/install.sh` links folders on your Mac. Cloud agents need their own
 copy of the skills and any required command-line tools. These instructions cover
-personal `timb-*` skills and the third-party packages listed in [README.md](README.md#recommended-third-party-tooling-and-skills).
+personal `timb-*` skills and the third-party packages listed in [README.md](README.md#recommended-third-party-skills-and-tools).
 
 ## Cursor Cloud Agents
 
