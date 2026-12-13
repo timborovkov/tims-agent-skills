@@ -2,3 +2,5 @@ interface:
   display_name: "Document Release"
   short_description: "Refresh and verify every maintained project doc"
   default_prompt: "Use $timb-document-release to refresh all maintained documentation for the current release and verify it."
+policy:
+  allow_implicit_invocation: false

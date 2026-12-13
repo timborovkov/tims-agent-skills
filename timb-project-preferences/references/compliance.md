@@ -1,4 +1,4 @@
-# Compliance And Legal Preferences
+# Compliance and legal preferences
 
 - Non-trivial public products need a compliance/legal documentation pass before launch.
 - Include `LICENSE` at the repo root when the project is distributed, open source, or has unclear reuse terms.

@@ -43,9 +43,8 @@ voivat kuulua tekstiin; niiden tulee perustua sisältöön ja kirjoittajan ään
 
 ## Hyväksytyt rinnakkaismuodot
 
-*Alkaa tehdä* ja *alkaa tekemään*, *evankelisluterilainen* ja
-*evankelis-luterilainen* sekä satuolentoa tarkoittavat *haltia* ja *haltija*
-ovat hyväksyttyjä vaihtoehtoja. Merkitys rajaa viimeistä paria: esimerkiksi
+*Evankelisluterilainen* ja *evankelis-luterilainen* sekä satuolentoa
+tarkoittavat *haltia* ja *haltija* ovat hyväksyttyjä vaihtoehtoja. Merkitys rajaa viimeistä paria: esimerkiksi
 *tilinhaltija* ei muutu muotoon *tilinhaltia*.
 
 Tee selvä ero normivirheen, toimituksen tyylivalinnan ja oman mieltymyksen

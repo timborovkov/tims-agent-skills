@@ -1,4 +1,4 @@
-# Reliability And Observability Preferences
+# Reliability and observability preferences
 
 ## Background jobs and queues
 
@@ -19,12 +19,12 @@
 
 - Public backend services need abuse controls: IP blocking, rate limits, request size limits, bot protection, auth checks, and structured audit logs where appropriate.
 - Risky public surfaces such as AI chat messages, API calls, form submissions, signup, login, and contact forms need rate limiting and bot/abuse defenses.
-- Use Cloudflare Turnstile for risky public human-submitted forms and anonymous flows.
+- Use Cloudflare Turnstile on risky human-facing entry points: contact and signup forms, anonymous submissions, and exposed AI/API entry points.
 - Backend services should have firewall or network exposure rules where the platform supports them. Railway may make some host firewall concerns irrelevant, but app-level limits still apply.
 
 ## Sentry and logging
 
-- Sentry should be wired through typed env configuration and disabled by default in local development unless explicitly enabled.
+- Sentry for error reporting, wired through typed env configuration and disabled by default in local development unless explicitly enabled.
 - Next.js Sentry setup should use `@sentry/nextjs`, `src/instrumentation.ts`, server and edge config files, environment names, source map upload only when auth/org/project env vars are set, and explicit sampling env vars.
 - Go Sentry setup should use a small local wrapper, initialize once, no-op when disabled or DSN is missing, attach Fiber request context with cloned hubs, recover/capture panics in goroutines, capture 5xx/server errors, and flush on shutdown.
 - Do not send default PII to Sentry. Attach user/request context deliberately and avoid raw cookies, auth headers, uploaded content, or full AI prompts unless explicitly scrubbed.
@@ -34,7 +34,6 @@
 
 - Production-like data stores need documented backup and restore paths: Postgres, object storage, vector indexes, Redis if used, and provider-managed state where applicable.
 - Add a restore drill checklist before launch and after major data-shape changes.
-- `bun run dev:wipe` is for dev/staging only and is not a backup strategy.
 
 ## E2E and browser testing
 

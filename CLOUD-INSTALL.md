@@ -2,7 +2,7 @@
 
 The local `scripts/install.sh` links folders on your Mac. Cloud agents need their own
 copy of the skills and any required command-line tools. These instructions cover
-personal `timb-*` skills and the third-party packages listed in [README.md](README.md#recommended-third-party-tooling-and-skills).
+personal `timb-*` skills and the third-party packages listed in [RECOMMENDED.md](RECOMMENDED.md).
 
 ## Cursor Cloud Agents
 
@@ -106,7 +106,7 @@ the cloud environment:
 | Playwright CLI | `npm install -g @playwright/cli@latest`, plus an available browser. Verify with `playwright-cli --help` and a disposable browser session. |
 | `brag` | Node.js 22+, FFmpeg/FFprobe, Chrome, and Hyperframes (`npm install -g hyperframes`). Run `hyperframes doctor`. |
 | Cloudflare / Railway | Install and authenticate the relevant CLI in the cloud. Use `cf` for Cloudflare unless the project has Wrangler configuration. |
-| MCP servers | Configure Railway, Cloudflare, treg, and CodeRabbit in the cloud agent where it supports MCP. See [MCP servers](README.md#mcp-servers) for endpoints. Supply tokens through the platform's secret store. |
+| MCP servers | Configure Railway, Cloudflare, treg, and CodeRabbit in the cloud agent where it supports MCP. See [MCP servers](RECOMMENDED.md#mcp-servers) for endpoints. Supply tokens through the platform's secret store. |
 
 Use the cloud OS's installation instructions. Mac Homebrew commands and Mac-only
 binaries are not portable to a Linux cloud machine.

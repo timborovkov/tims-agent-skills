@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # install.sh — symlink every skill in the repository into each AI tool's skills dir.
 #
-# Source of truth: the stable personal-skills checkout. Running this script
-# from a disposable Codex worktree falls back to ~/Desktop/Projects/personal-skills
+# Source of truth: the stable tims-agent-skills checkout. Running this script
+# from a disposable Codex worktree falls back to ~/Desktop/Projects/tims-agent-skills
 # so global skill links do not point at a worktree that may be deleted.
 # Symlink targets:
 #   ~/.agents/skills/<skill-name>           (shared discovery)
@@ -20,7 +20,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-DEFAULT_SOURCE_DIR="${HOME}/Desktop/Projects/personal-skills"
+DEFAULT_SOURCE_DIR="${HOME}/Desktop/Projects/tims-agent-skills"
 SOURCE_DIR="${PERSONAL_SKILLS_SOURCE_DIR:-${REPO_DIR}}"
 
 has_skills() {
@@ -37,7 +37,7 @@ if [[ -z "${PERSONAL_SKILLS_SOURCE_DIR:-}" && "${REPO_DIR}" == "${HOME}/.codex/w
   else
     echo "error: refusing to install skills from disposable Codex worktree: ${REPO_DIR}" >&2
     echo "       stable source not found at ${DEFAULT_SOURCE_DIR}" >&2
-    echo "       set PERSONAL_SKILLS_SOURCE_DIR=/path/to/personal-skills or PERSONAL_SKILLS_ALLOW_WORKTREE_SOURCE=1" >&2
+    echo "       set PERSONAL_SKILLS_SOURCE_DIR=/path/to/tims-agent-skills or PERSONAL_SKILLS_ALLOW_WORKTREE_SOURCE=1" >&2
     exit 1
   fi
 fi

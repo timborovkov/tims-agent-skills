@@ -1,21 +1,16 @@
-# Repo Structure Preferences
+# Repo structure preferences
 
-- Monorepo using Bun workspaces and Turbo.
-- TypeScript only for JavaScript-family code. Do not create pure `.js`/`.jsx` app, package, config, or script code when a TypeScript option is available; use `.ts`/`.tsx` and typed config files. Keep unavoidable runtime JS wrappers tiny and justified.
-- Pin a stable Bun version consistently in `package.json` (`packageManager` and `engines.bun`), CI, Docker, and deployment config where applicable. Commit `bun.lock` and use `bun install --frozen-lockfile` in CI.
-- Runtime and package manager: Bun.
-- Standard commands:
-  - `bun run validate` runs the full local gate.
-  - `bun run test` runs tests.
-  - Include focused commands for lint, format/prettier check, typecheck, build, and any app-specific checks.
-- Strict lint rules by default. Use a real ESLint setup for TypeScript/React/Next.js, fail CI on lint errors, avoid warning-only drift, and add narrowly-scoped disables only with a reason.
-- Prettier is enforced. Include config, ignore file, a check command in `bun run validate`, and an optional write command for local formatting.
-- GitHub Actions for CI. CI should run install with lockfile enforcement, lint, Prettier check, typecheck/compile, tests, and build when applicable, using the same validation commands developers run locally.
-- `AGENTS.md` for agent instructions.
-- `CLAUDE.md` as an alias or near-identical companion to `AGENTS.md`, including the general contribution workflow.
-- `CONTRIBUTING.md` with setup, commands, branch/PR expectations, validation, CI, review response, docs/TODO rules, and release/deploy notes.
-- `design.md` for product/design system direction.
-- `docs/` for HTML docs when writing briefs, guides, explainers, architecture, or internal references.
+- Monorepo with Bun (runtime and package manager), Bun workspaces, and Turbo.
+- Pin one stable Bun version in `package.json` (`packageManager` and `engines.bun`), CI, Docker, and deploy config. Commit `bun.lock`; CI uses `bun install --frozen-lockfile`.
+- TypeScript only for JavaScript-family code: `.ts`/`.tsx` and typed config files, no `.js`/`.jsx` when a TypeScript option exists. Keep unavoidable JS wrappers tiny and justified.
+- Commands: `bun run validate` (full local gate), `bun run test`, plus focused lint, format check, typecheck, build, and app-specific commands.
+- Strict ESLint for TypeScript/React/Next.js; lint errors fail CI, no warning-only drift, narrowly scoped disables only with a reason.
+- Prettier enforced: config, ignore file, check command in `bun run validate`, optional write command.
+- GitHub Actions CI runs the same commands as local: lockfile-enforced install, lint, Prettier check, typecheck, tests, and build, all before merge.
+- `AGENTS.md` for agent instructions; `CLAUDE.md` as an alias or near-identical companion, including the contribution workflow.
+- Root `README.md` (mandatory): purpose, project structure, apps/packages, setup, commands, environment handling, tests, docs entry points, deployment shape, contribution flow. READMEs for major packages/apps too.
+- `CONTRIBUTING.md` (mandatory for non-trivial repos): setup, commands, branch/PR flow, validation, CI, review responses, docs/TODO rules, release/deploy notes.
+- `design.md` for product/design-system direction.
+- `docs/` for concise, visual HTML docs: briefs, guides, explainers, architecture, internal references.
 - `TODO.md` with clear open sections and compact/collapsed done items.
-- Root `README.md` is mandatory and should outline the project structure, apps/packages, common commands, local setup, environment handling, docs entry points, deployment shape, and contribution flow.
-- Proper `.gitignore` for the stack and local agent state. Ignore generated/build/cache outputs, secrets, logs, local database/storage files, and tool worktrees/state such as `.claude/`, `.codex/`, `.cursor/`, `.opencode/`, `worktrees/`, and `.worktrees/` unless the repo intentionally tracks a specific config file.
+- `.gitignore` covering generated/build/cache output, secrets, logs, local database/storage files, and agent/tool state (`.claude/`, `.codex/`, `.cursor/`, `.opencode/`, `worktrees/`, `.worktrees/`) unless a specific config file is intentionally tracked.

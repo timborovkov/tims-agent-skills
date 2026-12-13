@@ -1,92 +1,47 @@
 ---
 name: timb-upstream-sync
 description: >-
-  Safely syncs a feature branch with upstream/default branch using rebase or
-  merge, resolves textual conflicts, preserves and implements the intent of
-  upstream changes and current-branch changes, validates, tests, and ensures
-  both sets of desired behavior persist in the combined version. Use for "rebase
-  on main," "merge upstream," "sync with main," "resolve conflicts," "update
-  this PR from upstream," or when upstream landed related behavior that the
-  current branch must incorporate. Skip for unrelated ordinary feature work.
+  Use when the user asks to rebase on main, merge upstream, sync a branch,
+  resolve conflicts, or pull upstream changes into a PR.
 ---
 
 # Timb Upstream Sync
 
-Purpose: integrate upstream without losing intent. This is not just conflict resolution: it is preserving and implementing the meaning of other changes alongside the current branch. A green merge that drops, ignores, or half-implements a requirement from either side is a failed merge.
-
-Run in order.
+Integrate upstream without losing intent. Preserve and implement the meaning of upstream changes alongside the current branch; a green merge that drops or half-implements a requirement from either side is a failed merge. Run in order.
 
 ## 1. Establish the sync target
 
-- Inspect `git status --short` first. Preserve unrelated user work; do not stash or rewrite it without explicit approval.
-- Detect the default branch:
-  `git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@'`, falling back to the first existing `main`, `master`, `trunk`, or `develop`.
-- Fetch the relevant remote when available.
-- Identify the current PR/branch's desired changes:
-  - `git diff --stat <base>...HEAD`
-  - `git log --oneline --decorate <base>..HEAD`
-  - changed tests/docs/TODOs
-  - issue/PR text if available locally or via `gh`
-- Identify desired changes from PRs/commits merged upstream since the branch diverged:
-  - `git log --oneline HEAD..<upstream>`
-  - `git diff --name-status HEAD..<upstream>`
-  - recent commits/PRs that touch the same files, domain terms, migrations, routes, schemas, copy, env, CI, or tests.
+- Run `git status --short` first. Preserve unrelated user work; do not stash or rewrite it without explicit approval.
+- Find the default branch from the remote's HEAD (or the repo's docs), falling back to the first existing `main`, `master`, `trunk`, or `develop`. Fetch the remote when available.
+- Identify this branch's intent: `git diff --stat <base>...HEAD`, `git log --oneline --decorate <base>..HEAD`, changed tests/docs/TODOs, and issue/PR text (locally or via `gh`).
+- Identify upstream intent since divergence: `git log --oneline HEAD..<upstream>`, `git diff --name-status HEAD..<upstream>`, and commits touching the same files, domain terms, migrations, routes, schemas, copy, env, CI, or tests.
 
-## 2. Choose merge vs rebase
+## 2. Choose merge or rebase
 
-- Use the user's requested strategy if they named one.
-- Prefer rebase for local/private branches with no shared dependency.
-- Prefer merge for shared branches, branches already reviewed, branches with merge commits that carry meaning, or when preserving PR discussion history matters.
-- If the repo's contribution guide says otherwise, follow it.
+Use the user's requested strategy, else the contribution guide's. Otherwise rebase local/private branches; merge shared or already-reviewed branches, branches whose merge commits carry meaning, or when PR discussion history matters.
 
 ## 3. Resolve semantically
 
-For every conflict or overlapping upstream change, preserve and fully implement both sides' intent in the combined version. Treat upstream changes as requirements to incorporate, not as text to work around.
+Treat upstream changes as requirements to incorporate, not text to work around.
 
-- Do not choose ours/theirs wholesale unless the replaced side is truly obsolete.
-- Read nearby code and tests before editing.
-- Look past conflict markers: inspect related upstream commits even when Git merges cleanly, because the branch may still need to adopt new patterns, invariants, migrations, UI copy, docs, or tests introduced upstream.
-- If upstream introduced a cross-cutting requirement, apply it to this branch too. Example: if upstream implemented i13n/i18n, new UI text from this branch must use the same message/catalog pattern instead of hardcoded strings.
-- If upstream changed data shape, validation, permissions, env loading, model config, routes, copy conventions, loading states, or error handling, update this branch's new code to match.
-- Confirm the current PR's intended behavior still exists after the sync; do not let upstream changes erase or weaken it unless the user explicitly agrees the branch intent is obsolete.
-- Confirm upstream PR behavior is not only conflict-free but actually integrated with this branch's new code paths, tests, docs, and UI/API behavior.
-- Update tests to assert the integrated behavior, not just the old branch behavior.
-- Update docs/TODO/CHANGELOG when the merge changes project-facing state or closes/reopens work.
+- Do not take ours/theirs wholesale unless the replaced side is truly obsolete. Read nearby code and tests before editing.
+- Look past conflict markers: inspect related upstream commits even when Git merges cleanly, since this branch may need upstream's new patterns, invariants, migrations, copy, docs, or tests.
+- Apply cross-cutting upstream requirements to this branch's new code. Example: if upstream added i18n, new UI text here must use the same message catalog instead of hardcoded strings. Likewise for changes to data shape, validation, permissions, env loading, model config, routes, copy conventions, loading states, or error handling.
+- Keep this branch's intended behavior unless the user agrees it is obsolete, and make sure upstream behavior is actually integrated with this branch's code paths, tests, docs, and UI/API, not just conflict-free.
+- Update tests to assert the integrated behavior, and docs/TODO/CHANGELOG when project-facing state changes.
 
-When unsure which intent should win, inspect the code, contribution docs, TODOs, and recent commits first. Ask only if the trade-off cannot be resolved from the repo.
+When unsure which intent wins, check code, contribution docs, TODOs, and recent commits; ask only if the repo cannot settle it.
 
-## 4. Validate the integration
+## 4. Validate and review
 
-Run the repo's documented gates from `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, package scripts, or CI config.
+- Run the repo's documented gates (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, package scripts, CI): lockfile consistency, lint/format, typecheck, tests, or a single validate script when defined.
+- Fix failures caused by the sync. Prove pre-existing failures with a base-branch check or prior logs and report them.
+- Inspect `git diff` and `git diff --check`; confirm no conflict markers remain and that both sides' intended behavior exists and works where they interact.
 
-Default expectations when present:
+## 5. Commit and push
 
-- install/check lockfile consistency
-- lint/format/prettier
-- typecheck/compile
-- unit/integration tests
-- `bun run validate` for Bun repos
-
-Fix failures caused by the sync. If a failure predates the sync, prove it with a base-branch check or prior logs, then report it clearly.
-
-## 5. Review before pushing
-
-- Inspect `git diff` and `git diff --check`.
-- Confirm no conflict markers remain.
-- Confirm intended current-PR changes still exist and work.
-- Confirm desired upstream PR changes still exist and work.
-- Confirm the combined behavior is complete where the two sets of changes interact.
-- Confirm upstream requirements are applied to newly introduced code.
-- Confirm docs/TODOs are current if touched or affected.
-- Commit the merge/rebase result if needed using the repo's commit style.
-- Push. If rebased, use `--force-with-lease`, never plain force.
+Commit the result if needed in the repo's style. Push only when the user asked to push or ship; then, if rebased, use `--force-with-lease`, never plain force. Otherwise stop after the local commit and report.
 
 ## 6. Final report
 
-Report:
-
-- strategy used and target branch
-- conflicts or semantic overlaps resolved
-- validation commands and results
-- docs/TODO updates
-- push status and any remaining reviewer/CI follow-up
+Strategy and target branch, conflicts and semantic overlaps resolved, validation commands and results, docs/TODO updates, and push status with any reviewer/CI follow-up.

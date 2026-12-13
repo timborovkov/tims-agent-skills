@@ -1,9 +1,8 @@
 ---
 name: timb-scope
 description: >-
-  Critique or reshape the structure of a piece of writing. Use for structural
-  feedback, outlining, or rewrites that change the argument, sequence, emphasis,
-  or ending of a draft.
+  Use when the user wants structural feedback, an outline, or a rewrite that
+  changes a draft's argument, order, emphasis, or ending.
 ---
 
 # Timb Scope
@@ -61,5 +60,3 @@ character's choice and its consequences. Remove repeated explanation when the
 scene already conveys it. Preserve a coherent timeline even if the story
 reveals events out of order. Keep ambiguity when it fits the premise and
 perspective.
-
-See [NOTICE.md](NOTICE.md) for the upstream source and license.

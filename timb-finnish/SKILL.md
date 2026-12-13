@@ -1,11 +1,9 @@
 ---
 name: timb-finnish
 description: >-
-  Write, translate, proofread, and naturalize Finnish text. Use for Finnish
-  prose, website and UI copy, coursework, documents, or requests such as
-  oikolue, korjaa kielioppi, luontevammaksi, or remove the AI feel. Combines
-  Finnish grammar and typography with register-aware editing. Does not apply
-  merely because a project or person is Finnish when the output is another language.
+  Use when writing, translating, proofreading, or polishing Finnish text, or
+  for requests like oikolue, korjaa kielioppi, or luontevammaksi. Skip when
+  the output is in another language.
 ---
 
 # Timb Finnish
@@ -18,7 +16,7 @@ niin, että kirjoittajan tarkoitus, ääni ja tekstilaji säilyvät.
 1. Päättele pyynnöstä tehtävä, yleisö ja rekisteri. Käytä oletuksena selkeää
    yleiskieltä. Säilytä tarkoituksellinen puhekieli, virallisuus ja alan sanasto.
    Kysy vain, jos epäselvyys vaikuttaa olennaisesti merkitykseen tai lopputulokseen;
-   tekstin pituus ei yksin edellytä hyväksyntäkierrosta.
+   pitkäkään teksti ei yksin edellytä suunnitelman hyväksyttämistä ennen muokkausta.
 2. Valitse muokkauksen laajuus:
    - **Oikoluku:** korjaa kielivirheet; säilytä toimivat sanavalinnat ja rakenne.
    - **Luonnollistaminen:** korjaa myös kankeus, käännösrakenteet ja tarpeeton toisto.
@@ -47,11 +45,9 @@ niin, että kirjoittajan tarkoitus, ääni ja tekstilaji säilyvät.
   asiasta; synonyymien vaihtelu ei saa muuttaa käsitettä.
 - Korjaa yhdyssanat merkityksen perusteella, pilkut lauserakenteen perusteella
   ja taivutus sanan käytön perusteella. Yksittäinen avainsana ei ratkaise sääntöä.
-- Käytä tavallisessa suomalaisessa tekstissä desimaalipilkkua, välilyöntiä
-  tuhaterottimena ja väliä luvun ja yksikön välissä: *1 250,50 €*, *12 %*.
-  Käyttäjän vaatima vastausformaatti ja teknisen kentän syntaksi menevät edelle.
-- Käytä julkaistavassa suomenkielisessä tekstissä lainausmerkkejä *”näin”*.
-  Säilytä koodin, tunnisteiden, URL-osoitteiden ja koneellisten arvojen syntaksi.
+- Lukujen, yksiköiden ja lainausmerkkien muodot ovat [merkinnöissä](references/merkinnat.md)
+  ja [välimerkeissä](references/valimerkit.md). Käyttäjän vaatima formaatti sekä
+  koodin, URL-osoitteiden ja koneellisten arvojen syntaksi menevät edelle.
 - Partikkelit, kuten *-kin* ja *-han*, voivat sopia ääneen. Lisää niitä vain,
   jos niiden painotus ja rekisteri sopivat; *sit* tai *mun* eivät ole yleiskielen
   oletusmuotoja. Älä lisää virheitä tai keksittyjä kokemuksia persoonallisuudeksi.
