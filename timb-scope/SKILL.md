@@ -61,5 +61,3 @@ character's choice and its consequences. Remove repeated explanation when the
 scene already conveys it. Preserve a coherent timeline even if the story
 reveals events out of order. Keep ambiguity when it fits the premise and
 perspective.
-
-See [NOTICE.md](NOTICE.md) for the upstream source and license.

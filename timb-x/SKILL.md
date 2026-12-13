@@ -113,9 +113,3 @@ check whether it succeeded before retrying. For a partial thread, report the pos
 IDs and remaining segments; never restart the whole thread and create duplicates.
 If execution is unavailable, return the draft and say it was not posted. Distinguish
 prepared, scheduled, and published in the final status.
-
-## Provenance
-
-This is a tailored synthesis of the workflow ideas in `viral-x-posts` and
-`x-skills`, adapted into a reusable workflow that follows each user's context.
-See [NOTICE.md](NOTICE.md) for sources, revisions, and adaptation decisions.
