@@ -2,8 +2,7 @@
 
 Reviewed 17 November 2026. These are recommendations, not an inventory of what
 is installed. Check upstream before installing or updating, and use one install
-method per package so agents don't discover duplicates. If a bundle is shelved,
-restore it instead of reinstalling. See [SHELF.md](SHELF.md).
+method per package so agents don't discover duplicates.
 
 Install shared skills with `bunx skills@latest add <owner>/<repo> -g`, adding
 `--skill <name>` to pick one skill from a package.
@@ -49,35 +48,32 @@ cover copy, SEO, conversion, analytics, and pricing. Start with
 ## Deployment
 
 - **Railway** is the default. Install the [Railway CLI](https://github.com/railwayapp/cli),
-  then run `railway setup agent -y` to add its skills and MCP access.
+  then run `railway setup agent -y` to add its skills. Use the CLI with the
+  `use-railway` skill, not the Railway MCP server.
 - **Cloudflare:** follow the [agent setup guide](https://developers.cloudflare.com/agent-setup/prompt.md)
   and add [Cloudflare skills](https://github.com/cloudflare/skills). Use the `cf`
   CLI unless the project has a Wrangler config.
 
 ## MCP servers
 
-Skill sync doesn't configure MCP. Add these to each agent and keep tokens out
-of this repository.
+Prefer a CLI plus its skill wherever one exists: one sign-in serves every agent
+and it costs less context. Keep MCP for services without a CLI.
+
+The shared servers live in [`mcp/servers.json`](mcp/servers.json).
+`scripts/sync-mcp.py --apply` writes them into Claude Code, Codex, Cursor,
+OpenCode, and Antigravity; don't add them by hand. Tokens come from the macOS
+Keychain (service `tims-agent-skills`), never from this repository.
 
 | Server | Endpoint | Auth |
 |---|---|---|
-| [Railway](https://docs.railway.com/reference/mcp-server) | `railway mcp` (stdio) | `railway login` |
-| [Cloudflare](https://developers.cloudflare.com/agents/model-context-protocol/) | `https://mcp.cloudflare.com/mcp` | OAuth |
-| [treg](https://treg.to) | `https://treg.to/mcp/` | `Authorization: Bearer <token>` |
-| [CodeRabbit](https://www.coderabbit.ai) | `https://mcp.coderabbit.ai/` | OAuth |
+| [Cloudflare](https://developers.cloudflare.com/agents/model-context-protocol/) | `https://mcp.cloudflare.com/mcp` | OAuth per agent |
+| [CodeRabbit](https://www.coderabbit.ai) | `https://mcp.coderabbit.ai/` | OAuth per agent |
+| [treg](https://treg.to) | `https://treg.to/mcp/` | Bearer token from the Keychain |
+| [Colab](https://github.com/googlecolab/colab-mcp) | `uvx git+https://github.com/googlecolab/colab-mcp` | Google sign-in |
 
-Claude Code:
-
-```bash
-claude mcp add --scope user railway -- railway mcp
-claude mcp add --scope user --transport http cloudflare https://mcp.cloudflare.com/mcp
-claude mcp add --scope user --transport http treg https://treg.to/mcp/ --header "Authorization: Bearer $TREG_TOKEN"
-claude mcp add --scope user --transport http coderabbit https://mcp.coderabbit.ai/
-```
-
-In Codex, add the same servers to `~/.codex/config.toml`. In Antigravity, use
-`~/.gemini/config/mcp_config.json` with absolute command paths and an explicit
-`PATH`, because it doesn't load your shell profile.
+After a sync, sign in where needed: `/mcp` in Claude Code, `codex mcp login
+<name>`, `opencode mcp auth <name>`, and the prompt on first use in Cursor and
+Antigravity. `/timb-agent-setup` runs the sync and reports what is missing.
 
 ## Updates
 
