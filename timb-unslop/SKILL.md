@@ -1,10 +1,9 @@
 ---
 name: timb-unslop
 description: >-
-  Cut AI tells from English prose. Invoke explicitly on a draft, document, or
-  message that reads machine-written. Skip it for code, quoted material, and
-  structural rewrites.
-disable-model-invocation: true
+  Cut AI tells from English prose. Use on a draft, document, or message that
+  reads machine-written, or when another writing skill applies it. Skip code,
+  quoted material, and structural rewrites.
 ---
 
 # Timb Unslop
@@ -14,8 +13,7 @@ Preserve meaning, facts, and the intended tone. Leave quotations, code, names,
 and technical terms as written. Use `timb-scope` when the structure needs work
 and `timb-writing` for a fuller line edit.
 
-Return the edited text. List changed rules by number only when the user asks
-for a review instead of a rewrite.
+Return the edited text. For a review, cite each problem by rule number.
 
 ## Rules
 

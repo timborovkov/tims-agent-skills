@@ -20,9 +20,8 @@ publish, or push unless asked.
 3. **Fix what is stale.** Correct behavior, names, versions, paths, commands,
    flags, examples, and links. Write changelog entries only from changes in the
    release scope, and call out breaking changes and migrations. Edit generated
-   docs at their source and rerun the generator. Keep each file's voice and
-   format. Use `timb-in-repo-docs` for layout and `timb-technical-writing` for
-   prose.
+   docs at their source and rerun the generator. Keep each file's format.
+   Apply `timb-technical-writing` to prose you change.
 4. **Stop on conflicts.** When a doc contradicts the code and the intended
    behavior is unclear, report it. Don't change product code to match a doc.
 5. **Verify.** Run the repository's docs build, lint, and link checks. Without
