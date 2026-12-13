@@ -1,255 +1,97 @@
 # Recommended third-party skills and tools
 
-**Sources reviewed: 17 November 2026.** These are recommendations, not an
-inventory of what is installed. If you have shelved a recommended bundle,
-see [SHELF.md](SHELF.md) before installing a package again. Each package link
-leads to its current setup instructions. Skill names and installation methods
-change; check upstream before updating an existing installation.
+Reviewed 17 November 2026. These are recommendations, not an inventory of what
+is installed. Check upstream before installing or updating, and use one install
+method per package so agents don't discover duplicates. If a bundle is shelved,
+restore it instead of reinstalling. See [SHELF.md](SHELF.md).
 
-Choose packages for the work you do. A skill supplies guidance; a CLI supplies
-an executable. Some publishers bundle skills, hooks, and MCP servers in a plugin
-or dedicated installer. Use one installation method per package and agent to
-avoid duplicate discovery.
+Install shared skills with `bunx skills@latest add <owner>/<repo> -g`, adding
+`--skill <name>` to pick one skill from a package.
 
 ## Design and interfaces
 
-| Package | When to choose it | Entry point |
+| Package | Use it for | Start with |
 |---|---|---|
-| [Impeccable](https://github.com/pbakaus/impeccable) | Build or refine interfaces, review UX, audit accessibility, and improve typography, layout, copy, or polish. | `impeccable critique` or `impeccable polish` with a target. |
-| [Emil Kowalski's skills](https://github.com/emilkowalski/skills) | Motion and interaction design: easing, timing, gestures, choreography, performance, and mobile behavior. | `emil-design-eng` for the main guidance; `animate`, `gestures`, and `choreograph` for specific work. |
-| [Jakub Krehel's skills](https://github.com/jakubkrehel/skills) | Review an interface across disciplines, then address specific issues. | `better-interface`, with the `better-*` skills for UI, typography, colors, accessibility, layout, and writing. |
-| [Taste Skill](https://github.com/Leonxlnx/taste-skill) | Build or redesign a company website with a coherent visual direction, real assets, and browser verification. | `design-taste-frontend`. Requires Node.js 22+ and Chrome, Edge, or Chromium. |
-| [Imagegen skills](https://github.com/Leonxlnx/imagegen-skills) | Explore web/mobile design images or brand assets before implementation. | `imagegen-frontend-web`, `imagegen-frontend-mobile`, `brandkit`; `image-to-code` also implements the result. Requires image-generation capability. |
+| [Impeccable](https://github.com/pbakaus/impeccable) | General interface work: UX, accessibility, typography, layout, polish. | `impeccable critique` or `impeccable polish` |
+| [Emil Kowalski's skills](https://github.com/emilkowalski/skills) | Motion: easing, timing, gestures, choreography. | `emil-design-eng` |
+| [Jakub Krehel's skills](https://github.com/jakubkrehel/skills) | Focused reviews of one discipline. | `better-interface` |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill) | A company website with a coherent visual direction. Needs Node.js 22+ and a Chromium browser. | `design-taste-frontend` |
+| [Imagegen skills](https://github.com/Leonxlnx/imagegen-skills) | Design images and brand assets before building. Needs image generation. | `image-to-code` |
 
-Start with one lead workflow: Impeccable for general interface work, Emil for
-motion, or Taste Skill for a company website. Use Jakub's focused reviews when
-you need a particular discipline checked. This is a selection guide, not a
-requirement to run every package on every screen.
+Install Impeccable with `npx impeccable install`, not the Skills CLI, to get its
+hooks. Initialize a project with `/impeccable init`.
 
-Shared-skill installation examples:
+## Engineering and browser work
 
-```bash
-bunx skills@latest add pbakaus/impeccable -g
-bunx skills@latest add emilkowalski/skills -g
-bunx skills@latest add jakubkrehel/skills -g
-bunx skills@latest add Leonxlnx/taste-skill --skill design-taste-frontend -g
-bunx skills@latest add Leonxlnx/imagegen-skills --skill image-to-code -g
-```
-
-For Impeccable's tool-specific integrations, use `npx impeccable install`
-instead of a second shared-skill install. Its installer offers project/global
-scope and design hooks; `npx impeccable update` updates that installation.
-A copied skill alone does not install hooks or subagents. Project initialization
-is separate: `$impeccable init` in Codex, or `/impeccable init` in agents using
-slash commands. See the [installation guide](https://impeccable.style/#downloads).
-
-## Engineering, documentation, and browser work
-
-| Package | Recommended use | Setup |
+| Package | Use it for | Setup |
 |---|---|---|
-| [React Doctor](https://github.com/millionco/react-doctor) | Deterministic React checks for state/effects, performance, architecture, accessibility, and maintainability. | Scan with `npx react-doctor@latest`; install agent guidance with `npx react-doctor@latest install`. |
-| [Matt Pocock's skills](https://github.com/mattpocock/skills) | Specification, debugging, TDD, domain modeling, architecture, and implementation workflows. | Start with `ask-matt`; configure a project with `setup-matt-pocock-skills`. |
-| [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills) | React and React Native guidance, composition patterns, view transitions, web/writing reviews, Vercel optimization, and deployment. | Select the relevant skills from the package. |
-| [Context7](https://github.com/upstash/context7) | Current library documentation and examples. | `npx ctx7 setup`; choose CLI + Skills or MCP. Requires Node.js 22.13+. |
-| [Playwright CLI](https://github.com/microsoft/playwright-cli) | Browser interaction, screenshots, debugging, and flow verification from a coding agent. | `npm install -g @playwright/cli@latest`, then `playwright-cli install --skills` in the intended project. Requires Node.js 20+. |
+| [React Doctor](https://github.com/millionco/react-doctor) | Deterministic React checks. | `npx react-doctor@latest install` |
+| [Matt Pocock's skills](https://github.com/mattpocock/skills) | Specs, debugging, TDD, architecture. `timb-*` workflows stay the default for ship, handoff, and review. | Skills CLI, then `setup-matt-pocock-skills` |
+| [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills) | React, React Native, and Vercel deployment. | Skills CLI |
+| [Context7](https://github.com/upstash/context7) | Current library docs. Needs Node.js 22.13+. | `npx ctx7 setup` |
+| [Playwright CLI](https://github.com/microsoft/playwright-cli) | Browser checks and screenshots. Needs Node.js 20+. | `npm install -g @playwright/cli@latest`, then the `playwright-cli` skill |
 
-```bash
-bunx skills@latest add mattpocock/skills -g
-bunx skills@latest add vercel-labs/agent-skills -g
-```
+## Video and launch content
 
-Matt's current workflows include `to-spec`, `to-tickets`, `implement`,
-`diagnosing-bugs`, `tdd`, and `prototype`. Select deliberately: the repository's
-own `ship`, `handoff`, and review workflows remain the defaults here.
-
-For global Playwright guidance managed alongside the other shared skills, use
-`bunx skills@latest add microsoft/playwright-cli --skill playwright-cli -g`
-instead of also creating a project copy. The executable is still required.
-Context7's setup handles authentication and installs guidance for the selected
-mode; installing a skill alone does not configure access.
-
-## Video, motion graphics, and launch content
-
-| Package | When to choose it | Entry point |
+| Package | Use it for | Start with |
 |---|---|---|
-| [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML-based video compositions, demos, explainers, captions, and motion graphics. | `hyperframes`; `hyperframes-cli`, `hyperframes-registry`, and `media-use` cover execution, components, and assets/audio. |
-| [Remotion skills](https://github.com/remotion-dev/skills) | React-based video and existing Remotion projects. | `remotion-best-practices` routes to creation, markup, Studio, rendering, captions, maps, and other specialists. |
-| [brag](https://github.com/latent-spaces/brag) | Turn a project into a launch video with soundtrack and share copy. | `brag` for the full workflow; `brag-slim` is a newer alternative without HyperFrames or bundled assets. |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML video, demos, captions, motion graphics. Needs Node.js 22+ and FFmpeg. | `npm install -g hyperframes`, `hyperframes doctor`, `hyperframes skills update` |
+| [Remotion skills](https://github.com/remotion-dev/skills) | React video. In a Remotion project, use `npx remotion skills add`. | `remotion-best-practices` |
+| [brag](https://github.com/latent-spaces/brag) | A launch video with soundtrack and share copy. | `brag`, or `brag-slim` without HyperFrames |
 
-For a new HyperFrames setup:
+## Marketing
 
-```bash
-npm install -g hyperframes
-hyperframes doctor
-hyperframes skills update
-```
+[Corey Haines' Marketing Skills](https://github.com/coreyhaines31/marketingskills)
+cover copy, SEO, conversion, analytics, and pricing. Start with
+`product-marketing`, which keeps shared context in
+`.agents/product-marketing.md`. Live accounts need their own connections.
 
-The publisher's core set now includes six skills: the four above plus
-`reverse-any-video` and `style-sampling`, which require HyperFrames Pro.
-`hyperframes skills update` installs release-matched core skills and refreshes
-already installed optional skills. `figma`, `slideshow`, and
-`remotion-to-hyperframes` are available on demand. See the
-[skills guide](https://github.com/heygen-com/hyperframes/blob/main/docs/guides/skills.mdx)
-before changing an installation managed by another installer.
+## Deployment
 
-HyperFrames requires Node.js 22+ and FFmpeg. Run `hyperframes doctor` to check
-rendering dependencies and optional media tools. The classic `brag` workflow
-also uses HyperFrames and FFmpeg; check the chosen `brag` variant's requirements.
-
-```bash
-bunx skills@latest add remotion-dev/skills -g
-bunx skills@latest add latent-spaces/brag --skill brag brag-slim -g
-```
-
-In an existing Remotion project, `npx remotion skills add` is the native
-installation route. Keep Remotion dependencies in that project.
+- **Railway** is the default. Install the [Railway CLI](https://github.com/railwayapp/cli),
+  then run `railway setup agent -y` to add its skills and MCP access.
+- **Cloudflare:** follow the [agent setup guide](https://developers.cloudflare.com/agent-setup/prompt.md)
+  and add [Cloudflare skills](https://github.com/cloudflare/skills). Use the `cf`
+  CLI unless the project has a Wrangler config.
 
 ## MCP servers
 
-Skills give guidance; these MCP servers give agents live access to the services
-behind them. Configure all four in every agent you use. Skill installation and
-sync do not configure MCP.
+Skill sync doesn't configure MCP. Add these to each agent and keep tokens out
+of this repository.
 
-| Server | Use it for | Endpoint | Authentication |
-|---|---|---|---|
-| [Railway](https://docs.railway.com/reference/mcp-server) | Projects, deployments, variables, logs, and metrics. Pairs with `use-railway`. | `railway mcp` (stdio) | `railway login` |
-| [Cloudflare](https://developers.cloudflare.com/agents/model-context-protocol/) | Workers, DNS, and account resources. | `https://mcp.cloudflare.com/mcp` | OAuth on first use |
-| [treg](https://treg.to) | External data and generative tools. Pairs with `treg`. | `https://treg.to/mcp/` | `Authorization: Bearer <token>` header |
-| [CodeRabbit](https://www.coderabbit.ai) | Reviews, pull requests, and review findings. | `https://mcp.coderabbit.ai/` | OAuth on first use |
+| Server | Endpoint | Auth |
+|---|---|---|
+| [Railway](https://docs.railway.com/reference/mcp-server) | `railway mcp` (stdio) | `railway login` |
+| [Cloudflare](https://developers.cloudflare.com/agents/model-context-protocol/) | `https://mcp.cloudflare.com/mcp` | OAuth |
+| [treg](https://treg.to) | `https://treg.to/mcp/` | `Authorization: Bearer <token>` |
+| [CodeRabbit](https://www.coderabbit.ai) | `https://mcp.coderabbit.ai/` | OAuth |
 
-**Claude Code** (user scope, all projects):
+Claude Code:
 
 ```bash
 claude mcp add --scope user railway -- railway mcp
 claude mcp add --scope user --transport http cloudflare https://mcp.cloudflare.com/mcp
 claude mcp add --scope user --transport http treg https://treg.to/mcp/ --header "Authorization: Bearer $TREG_TOKEN"
 claude mcp add --scope user --transport http coderabbit https://mcp.coderabbit.ai/
-claude mcp list
 ```
 
-Complete OAuth with `/mcp` in a Claude Code session.
-
-**Codex** (`~/.codex/config.toml`):
-
-```toml
-[mcp_servers.railway]
-command = "railway"
-args = ["mcp"]
-
-[mcp_servers.cloudflare]
-url = "https://mcp.cloudflare.com/mcp"
-
-[mcp_servers.treg]
-url = "https://treg.to/mcp/"
-
-[mcp_servers.treg.http_headers]
-Authorization = "Bearer <token>"
-
-[mcp_servers.coderabbit]
-url = "https://mcp.coderabbit.ai/"
-```
-
-**Antigravity** (`~/.gemini/config/mcp_config.json`). Use absolute paths and
-set `PATH` for stdio servers. Antigravity started from Finder does not load
-your shell profile, so tools installed with nvm are not on its `PATH`.
-
-```json
-{
-  "mcpServers": {
-    "railway": {
-      "command": "/absolute/path/to/railway",
-      "args": ["mcp"],
-      "env": { "PATH": "/absolute/path/to/node/bin:/usr/local/bin:/usr/bin:/bin" }
-    },
-    "cloudflare": { "url": "https://mcp.cloudflare.com/mcp" },
-    "treg": {
-      "url": "https://treg.to/mcp/",
-      "headers": { "Authorization": "Bearer <token>" }
-    },
-    "coderabbit": { "url": "https://mcp.coderabbit.ai/" }
-  }
-}
-```
-
-Keep tokens in local config only; never commit them to this repository.
-
-## Deployment and operations
-
-**Railway is the default deployment platform for this collection.** The
-[Railway CLI](https://github.com/railwayapp/cli) installer can configure skills
-and authenticated MCP access for detected agents:
-
-```bash
-bash <(curl -fsSL https://railway.com/install.sh) --agents -y
-```
-
-For an existing CLI, use `railway setup agent -y`. The `use-railway` skill covers
-deployments, configuration, logs, metrics, SSH, databases, and debugging.
-`railway skills update` reviews skill updates, including locally modified copies
-that automatic updates skip. See [Railway skills](https://github.com/railwayapp/railway-skills).
-
-For **Cloudflare**, follow the [official agent setup guide](https://developers.cloudflare.com/agent-setup/prompt.md)
-and [Cloudflare skills](https://github.com/cloudflare/skills). The package covers
-Workers, frameworks, Agents SDK, Durable Objects, networking, and operations.
-Native plugins bundle guidance and MCP; standalone skill installs need MCP
-configuration separately.
-
-```bash
-npm install -g cf
-cf auth login
-```
-
-Repository preference:
-
-> When interacting with Cloudflare, use the cf CLI unless the project has a Wrangler configuration file.
-
-The `cf` CLI is in beta. For a shared standalone skills setup, install with
-`bunx skills@latest add cloudflare/skills --skill '*' -g` and follow the official
-guide for your agent's MCP configuration. Authentication is a separate step.
-Use Vercel's deployment and optimization skills above when the project runs on
-Vercel.
-
-## Marketing and growth
-
-[Corey Haines' Marketing Skills](https://github.com/coreyhaines31/marketingskills)
-cover copy, SEO, conversion, analytics, acquisition, retention, pricing, and
-sales. Start with `product-marketing` for shared product/audience context, then
-choose a specialist such as `copywriting`, `seo-audit`, `cro`, or `social`.
-
-```bash
-bunx skills@latest add coreyhaines31/marketingskills -g
-```
-
-The current context file is `.agents/product-marketing.md`. Live marketing
-accounts and external tools need their own connections; the skills do not grant
-account access.
+In Codex, add the same servers to `~/.codex/config.toml`. In Antigravity, use
+`~/.gemini/config/mcp_config.json` with absolute command paths and an explicit
+`PATH`, because it doesn't load your shell profile.
 
 ## Updates
 
-Use the installer that owns each package:
-
-| Installation | Update route |
-|---|---|
-| This repository's `timb-*` skills | Update the checkout, then run `./scripts/install.sh`. |
-| Skills CLI | `bunx skills@latest update`; rerun `add` to select newly published skills. |
-| Native plugin | Use that agent's plugin manager. |
-| Publisher CLI | Follow its update command, such as `impeccable update` or `hyperframes skills update`. |
-| Manual copy or Codex skill-installer helper | Refresh from upstream explicitly, preserving local changes; do not assume the Skills CLI tracks it. |
+Update each package with the tool that installed it: `bunx skills@latest update`
+for the Skills CLI, the agent's plugin manager for plugins, or the publisher's
+own command, such as `impeccable update`. Refresh manual copies from upstream by
+hand and keep local edits.
 
 ## Overlaps
 
-- `timb-ship` and `timb-handoff-and-follow-up` are this repository's workflows.
-  Third-party skills can be shelved temporarily when you do not need them.
-  Shelving does not mean a skill is obsolete or permanently excluded.
-- Emil and Matt both publish `prototype`. The local convention is
-  `emil-prototype` for Emil's version, renamed in both folder and frontmatter.
-  Preserve that rename when refreshing; it is not an upstream skill name.
-- Impeccable's `animate` is a subcommand, so it can coexist with Emil's standalone
-  `animate` skill.
-- The [policy script](scripts/apply-skill-policy.py), run by `install.sh`, makes
-  `context7-cli` and `code-review` explicit-only when a restored copy is present
-  in the shared store. Use `find-docs` for the existing ordinary docs workflow and
-  `timb-diff-review` for repository reviews. Configure MCP servers separately;
-  skill sync does not enable or disable them.
-- Keep related skill bundles together when their entry point calls companion
-  skills. In particular, retain the `better-*` family for `better-interface`.
+- Emil and Matt both publish `prototype`. Keep Emil's renamed to
+  `emil-prototype` in both folder and frontmatter when refreshing.
+- Impeccable's `animate` is a subcommand, so it coexists with Emil's `animate`.
+- `install.sh` runs [a policy script](scripts/apply-skill-policy.py) that makes
+  `context7-cli` and `code-review` explicit-only. Use `find-docs` for docs and
+  `timb-diff-review` for reviews.
+- Keep the `better-*` family together, because `better-interface` calls it.
