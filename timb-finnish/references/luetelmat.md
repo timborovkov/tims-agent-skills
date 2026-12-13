@@ -1,6 +1,5 @@
 # Luetelmat
 
-
 Valitse osille yhteinen rakenne. Kokonaiset virkkeet alkavat isolla ja päättyvät
 välimerkkiin. Johdantolausetta jatkavat katkelmat alkavat yleensä pienellä;
 niiden väliin ei tarvita pilkkuja tai puolipisteitä. Virkkeeksi täydentyvän
@@ -27,7 +26,6 @@ Palvelu
 Älä lisää viimeiseen kohtaan automaattista *ja*-sanaa. Säilytä kuitenkin
 merkityksellinen vaihtoehtoisuus (*tai*) esimerkiksi ehdoissa ja ohjeissa;
 tarvittaessa ilmaise se johdannossa. Käytä Markdownissa sen omaa listasyntaksia.
-
 
 ## Virkkeet, nimikkeet ja vaiheet
 

@@ -26,7 +26,6 @@ kypsyvät kesällä.* Sana *esimerkiksi* ei kuitenkaan yksin vaadi pilkkua:
 
 ## Lainaukset ja muut välimerkit
 
-
 - Suomen typografiset lainausmerkit ovat *”…”*, sisäkkäisessä lainauksessa
   *’…’*. Koodissa käytetään ohjelmointikielen vaatimia merkkejä. Suora
   lainausmerkki voi olla teknisen ympäristön perusteltu rajoite.
@@ -42,7 +41,6 @@ kypsyvät kesällä.* Sana *esimerkiksi* ei kuitenkaan yksin vaadi pilkkua:
 - Kesken jäämistä voi merkitä kolmella pisteellä. Suomen toimitetussa tekstissä
   lainauksen poistoa merkitään usein *– –* tai *[– –]*. Noudata julkaisun tai
   oppilaitoksen lainausohjetta ja säilytä lainauksen merkitys.
-
 
 Esimerkkejä sulkeiden ja lainauksen välimerkeistä:
 

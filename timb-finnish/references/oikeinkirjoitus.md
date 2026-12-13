@@ -15,7 +15,6 @@
   tehtävänimikkeet alkavat pienellä. Erisnimet säilyttävät nimiasunsa.
   Suomenkielinen otsikko ei noudata englannin Title Case -mallia.
 
-
 ## Nimien ja lyhenteiden kirjoitusasu
 
 Moniosaisessa nimessä iso alkukirjain ei siirry joka sanaan:

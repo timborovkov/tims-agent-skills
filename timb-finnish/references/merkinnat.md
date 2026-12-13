@@ -25,7 +25,6 @@ mitoissa, taulukoissa ja vertailuissa. Vuosilukuja ja tunnisteita ei ryhmitellä
 tuhaterottimella. Säilytä puhelinnumeroiden, Y-tunnusten ja tilinumeroiden numerot;
 suomalaisen numeron kansainvälisessä muodossa +358 korvaa kotimaisen alkunollan.
 
-
 Lukusana taipuu ilmauksen mukana: *kahdensadan euron*, *kolmestasadasta
 hakemuksesta*. Numeroihin lisätään tarvittaessa pääte, mutta sitä ei toisteta
 turhaan, jos seuraava sana ilmaisee sijan: *20 hakemuksessa*.
@@ -54,7 +53,6 @@ Säilytä postinumeron alkunollat. Noudata postitusjärjestelmän omaa osoitemuo
 jos se määrää esimerkiksi postitoimipaikan suuraakkosin.
 
 ## Aakkostus
-
 
 Suomen aakkoston loppu on *z, å, ä, ö*. Käytä lajittelussa suomen lokaalia
 ja aineiston sovittua käytäntöä. Jos *v*:n ja *w*:n käsittely vaikuttaa tulokseen,

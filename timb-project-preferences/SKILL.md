@@ -1,55 +1,41 @@
 ---
 name: timb-project-preferences
 description: >-
-  Applies an opinionated set of project setup defaults when creating, initializing,
-  or standardizing a repo. Covers repo shape, TypeScript/frontend defaults,
-  optional Go/Python stacks, AI/model infrastructure, backend/data choices,
-  product services, design quality, compliance, reliability/observability,
-  deployment, docs, workflow, and i13n/i18n. Use for "set up the project,"
-  "standardize this repo," "apply my defaults," "new app scaffold," or "repo
-  preferences." Skip when maintaining an established repo unless the user asks
-  to migrate it.
+  Opinionated defaults for creating, initializing, or standardizing a repo: stack, tooling, services, docs, deployment, and ops.
+  Use for "set up the project", "standardize this repo", "apply my defaults", or "new app scaffold".
+  Skip for established repos unless the user asks to migrate.
 ---
 
-# Timb Project Preferences
+# Timb project preferences
 
-Purpose: apply this skill's documented defaults when the user has not specified another stack. The user's preferences override these defaults. Existing project conventions win unless the user asks to migrate.
+Apply these defaults when the user hasn't chosen another stack. The user's preferences override them; existing project conventions win unless the user asks to migrate.
 
-Before using library/framework-specific APIs, fetch current docs according to the repo's doc-fetching rule, such as `ctx7`/Context7.
+Use the latest stable dependencies and each framework's current conventions; never introduce deprecated patterns. Before using library- or version-sensitive APIs, check current docs per the repo's doc-fetching rule (for example `ctx7`/Context7).
 
-Prefer the latest stable supported dependencies and current APIs by default. Do not introduce deprecated patterns when setting up or standardizing a project. Pick the frontend framework by project shape: lightweight frontends should usually use Vite with React, while Next.js remains appropriate when the app benefits from routing conventions, SSR/RSC, full-stack server routes, SEO-heavy pages, or platform integrations. For example, in Next.js 16 use `proxy.ts`/`proxy.js` and `proxy` exports instead of deprecated `middleware.ts`/`middleware.js` and `middleware` exports, unless the repo has a documented reason to keep the old convention.
+## Workflow
 
-## Quick Start
-
-1. Inventory existing conventions first.
-2. Preserve intentional choices unless the user asked to standardize or migrate.
-3. Read only the references needed for the current task.
-4. Propose migration steps when the change is broad, risky, or touches deploy/auth/database/runtime.
-5. Implement in small vertical slices with validation after each slice.
-6. Keep `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `design.md`, docs, and TODOs aligned to the actual repo state.
+1. Inventory existing conventions; keep intentional choices unless asked to standardize or migrate.
+2. Read only the references the task needs.
+3. Propose migration steps before broad or risky changes, or anything touching deploy, auth, database, or runtime.
+4. Implement in small vertical slices, validating after each.
+5. Keep `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `design.md`, docs, and TODOs matching the real repo state.
 
 ## References
 
-- Repo shape, commands, agent files, `.gitignore`: [references/repo-structure.md](references/repo-structure.md)
-- Frontend defaults: [references/frontend.md](references/frontend.md)
-- AI/model defaults: [references/ai-stack.md](references/ai-stack.md)
-- Backend/data defaults and `bun run dev:wipe`: [references/backend-data.md](references/backend-data.md)
-- Optional Go/Python defaults: [references/optional-runtimes.md](references/optional-runtimes.md)
-- Product services: [references/product-services.md](references/product-services.md)
-- Design quality, accessibility, SEO/GEO: [references/design-quality.md](references/design-quality.md)
-- Compliance/legal docs: [references/compliance.md](references/compliance.md)
-- Reliability, observability, queues, abuse controls, backups, E2E: [references/reliability-observability.md](references/reliability-observability.md)
-- Railway, Docker, CI, operations: [references/deployment-ops.md](references/deployment-ops.md)
-- Docs and shipping workflow: [references/workflow-docs.md](references/workflow-docs.md)
+- Repo shape, commands, lint/format, CI, agent and docs files, `.gitignore`: [repo-structure.md](references/repo-structure.md)
+- Frontend framework choice, TypeScript, UI, state, tests: [frontend.md](references/frontend.md)
+- AI/model stack: [ai-stack.md](references/ai-stack.md)
+- Auth, database, ORM, storage, env, `dev:wipe`: [backend-data.md](references/backend-data.md)
+- Go and Python: [optional-runtimes.md](references/optional-runtimes.md)
+- Analytics, flags, notifications, email, payments, sandboxing: [product-services.md](references/product-services.md)
+- `design.md`, accessibility, SEO/GEO: [design-quality.md](references/design-quality.md)
+- License, privacy, terms, GDPR: [compliance.md](references/compliance.md)
+- Queues, caching, abuse controls, Sentry/logging, backups, E2E, malware scanning: [reliability-observability.md](references/reliability-observability.md)
+- Railway, Docker, deploy config: [deployment-ops.md](references/deployment-ops.md)
+- Docs upkeep and shipping: [workflow-docs.md](references/workflow-docs.md)
 
-## Skill Routing
+## Other skills
 
-- Use `use-railway` for deployments and Railway operations, including configuration, build/runtime debugging, logs, metrics, SSH, databases, domains, and service health.
-- Use `grill-with-docs` when domain language, product plan, or architecture direction is fuzzy enough to deserve interrogation before implementation.
-- Use `timb-test-strategy` when adding, reviewing, or standardizing unit, integration, API, DB, E2E, CI, or AI/agent eval test layers.
-- Use `timb-in-repo-docs` for substantial docs, HTML docs under `docs/`, package READMEs, markdown-to-HTML conversion, or docs sweeps.
-- Use `timb-ship` when the task is to validate, test, push, monitor CI, or respond to reviews.
-- Use `timb-upstream-sync` when rebasing/merging upstream or resolving conflicts while preserving both upstream and current-PR intent.
-- Use `react-doctor` for Next.js/React health, performance, security, and architecture checks.
-- Use `better-interface` for UI polish and interaction detail work.
-- Use `seo-audit` and `ai-seo` for search visibility, schema, metadata, indexing, and AI search citation work.
+- `grill-with-docs` (when installed): interrogate fuzzy domain language, product plans, or architecture before building.
+- `timb-test-strategy`: add, review, or standardize test layers (unit, integration, API, DB, E2E, CI, AI evals).
+- `timb-upstream-sync`: rebase or merge upstream while preserving both sides' intent.

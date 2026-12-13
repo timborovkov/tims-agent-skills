@@ -5,7 +5,8 @@
 Use the requested goal, actual interests, and available experiences to select
 opportunities. Check whether a reply still makes sense in the current conversation.
 Rank candidates by relevance and the contribution the user can make, with reach as a
-secondary consideration. Explain a skip when useful; silence is a valid outcome.
+secondary consideration. Give each its URL, context, and the proposed contribution.
+Explain a skip when useful; silence is a valid outcome.
 
 Build plans from real work, questions, and conversations. Leave gaps when there is
 nothing worth publishing. Do not impose a daily quota, fixed posting hour, or
