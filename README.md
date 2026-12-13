@@ -1,4 +1,4 @@
-# personal-skills
+# tims-agent-skills
 
 Reusable agent skills for coding, design, writing, and shipping. This repository
 owns the `timb-*` workflows and links them into Claude Code, Cursor, Codex,
@@ -29,9 +29,9 @@ directories. Re-running it is safe.
 | Antigravity, when installed | `~/.gemini/config/skills` |
 
 The installer normally uses its own checkout. From a disposable Codex worktree,
-it falls back to `~/Desktop/Projects/personal-skills` so links survive worktree
+it falls back to `~/Desktop/Projects/tims-agent-skills` so links survive worktree
 removal. Override the source deliberately with
-`PERSONAL_SKILLS_SOURCE_DIR=/path/to/personal-skills ./scripts/install.sh`.
+`PERSONAL_SKILLS_SOURCE_DIR=/path/to/tims-agent-skills ./scripts/install.sh`.
 For worktree testing, use `PERSONAL_SKILLS_ALLOW_WORKTREE_SOURCE=1`.
 
 For hosted agents, see [Cloud installation](CLOUD-INSTALL.md).
@@ -343,7 +343,7 @@ Overlap rules for this collection:
 Create a top-level folder containing `SKILL.md`:
 
 ```text
-personal-skills/
+tims-agent-skills/
 ├── scripts/
 │   ├── install.sh
 │   ├── sync-global-skills.sh
