@@ -58,8 +58,8 @@ For hosted agents, see [Cloud installation](CLOUD-INSTALL.md).
 
 Folder names are the entry points. The installer removes old alias symlinks
 only when they point to the corresponding skill in this checkout. Shipping,
-handoff, unslop, technical writing, and whole-codebase untangling require explicit invocation;
-they are not automatic end-of-task steps.
+handoff, unslop, technical writing, and whole-codebase untangling require
+explicit invocation; they are not automatic end-of-task steps.
 
 ## Temporarily inactive skills
 
