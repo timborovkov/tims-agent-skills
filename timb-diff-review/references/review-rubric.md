@@ -3,14 +3,6 @@
 Use this rubric to produce a small number of verified findings. The default
 review is defect-focused, not a general code-quality critique.
 
-## Contents
-
-1. Review dimensions
-2. Candidate verification
-3. Severity
-4. Confidence
-5. Reporting and suppression
-
 ## 1. Review dimensions
 
 Apply each dimension only where the diff makes it relevant.
@@ -100,17 +92,28 @@ turn guesses about product requirements into defects.
 
 ## 2. Candidate verification
 
+For every candidate:
+
+1. Identify the changed line or hunk that introduces the behavior.
+2. Trace the concrete failing path through definitions, callers, data shape,
+   configuration, or tests.
+3. Check whether another part of the same diff already handles it.
+4. Separate a demonstrable defect from a preference, possible improvement, or
+   CI-enforced issue.
+5. Re-read the evidence skeptically. Downgrade or suppress the candidate when a
+   required assumption remains unverified.
+
 A reportable finding needs all of:
 
-- **Introduced relationship:** identify how the selected diff introduces,
-  exposes, or materially worsens the problem.
-- **Trigger:** name realistic input, state, ordering, or environment conditions.
-- **Impact:** explain observable wrong behavior, security exposure, data risk,
-  outage, compatibility break, or operational failure.
-- **Evidence:** cite exact file/line evidence and inspect the definitions,
-  callers, tests, schemas, or history needed to validate the claim.
-- **Action:** give a bounded correction direction. Do not prescribe a large
-  redesign when a smaller invariant-preserving fix exists.
+- **Introduced relationship:** how the selected diff introduces, exposes, or
+  materially worsens the problem.
+- **Trigger:** realistic input, state, ordering, or environment conditions.
+- **Impact:** observable wrong behavior, security exposure, data risk, outage,
+  compatibility break, or operational failure.
+- **Evidence:** exact file/line evidence, with the definitions, callers, tests,
+  schemas, or history needed to validate the claim inspected.
+- **Action:** a bounded correction direction. Do not prescribe a large redesign
+  when a smaller invariant-preserving fix exists.
 
 Prefer proof in this order:
 
@@ -119,27 +122,37 @@ Prefer proof in this order:
 3. Strong pattern match verified against surrounding implementation.
 4. Suspicion requiring an unverified assumption.
 
-Only the first three belong in the main report. Multiple reviewers noticing the
-same candidate can increase attention, but agreement is not a substitute for
-verification.
+Only the first three belong in the main report. Agreement between reviewers or
+subagents can raise attention but is not a substitute for verification.
 
 ## 3. Severity
 
-- **P0 — Critical:** broadly exploitable security failure, irreversible or
+- **P0, critical:** broadly exploitable security failure, irreversible or
   widespread data loss/corruption, severe outage, or a release-blocking failure
   with no reasonable workaround. Stop-the-line.
-- **P1 — High:** a concrete bug that can break core behavior, violate auth/data
+- **P1, high:** a concrete bug that can break core behavior, violate auth/data
   boundaries, make a migration unsafe, or cause a serious regression under
   realistic conditions. Fix before merge.
-- **P2 — Medium:** a real, localized defect under plausible conditions with
+- **P2, medium:** a real, localized defect under plausible conditions with
   bounded impact or a practical workaround. Fix soon; may be non-blocking based
   on release context.
-- **P3 — Low:** a minor but objective defect in changed behavior or required
+- **P3, low:** a minor but objective defect in changed behavior or required
   documentation. Never use P3 for taste, naming preference, optional cleanup,
   or generic maintainability advice.
 
 When impact depends on unknown deployment or product context, state the
-assumption and lower severity unless the user provides evidence.
+assumption and lower severity unless the user provides evidence. Severity
+measures impact; confidence measures certainty. Do not convert one into the
+other.
+
+### Verdict mapping
+
+- **Block:** any P0, or a P1 involving security, data loss/corruption, auth,
+  irreversible migration, or a guaranteed core-path failure.
+- **Needs changes:** any other P1, or multiple P2 findings that jointly make the
+  change unsafe to merge.
+- **Non-blocking:** only P2/P3 findings.
+- **No findings:** no candidate meets the reporting threshold.
 
 ## 4. Confidence
 
@@ -164,7 +177,8 @@ remaining uncertainty.
 
 Report findings only when the author can act on them. Suppress:
 
-- pre-existing issues unrelated to the selected diff
+- pre-existing issues unrelated to the selected diff, unless they make the
+  changed behavior unsafe (label that relationship explicitly)
 - personal style preferences and optional refactors
 - formatting, lint, or type errors that an established required gate will
   already report, unless the gate is absent/broken or the failure has broader
@@ -172,7 +186,8 @@ Report findings only when the author can act on them. Suppress:
 - generic advice such as "add error handling" or "add tests" without a concrete
   failure scenario
 - generated output reviewed as if it were handwritten source
-- duplicate symptoms of one root cause
+- duplicate symptoms of one root cause: report one finding at the clearest
+  primary location and note the other affected paths in its body
 - claims already addressed elsewhere in the same diff
 - issues whose trigger contradicts a documented invariant
 
@@ -181,7 +196,7 @@ change, manifest consistency, unexpected dependency movement, and deployment
 impact. Do not line-review mechanical payloads unless they are themselves the
 source of truth.
 
-Anchor a finding to the smallest useful changed range. If the proof lives in
+Anchor a finding to the smallest useful range, preferring a changed line. If the proof lives in
 unchanged code, cite both the changed trigger and unchanged supporting evidence.
 Keep quoted code minimal; a file/line reference plus explanation is usually
 clearer.
