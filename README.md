@@ -51,13 +51,14 @@ For hosted agents, see [Cloud installation](CLOUD-INSTALL.md).
 | [timb-upstream-sync](timb-upstream-sync/SKILL.md) | Merge or rebase upstream while preserving both sides' intent. |
 | [timb-finnish](timb-finnish/SKILL.md) | Write, translate, proofread, and naturalize Finnish. |
 | [timb-writing](timb-writing/SKILL.md) | Draft and line-edit English emails, reports, and essays. |
+| [timb-unslop](timb-unslop/SKILL.md) | Cut AI tells from English prose with a numbered rule list. |
 | [timb-scope](timb-scope/SKILL.md) | Critique or rewrite the structure of a draft, from its opening to its ending. |
 | [timb-x](timb-x/SKILL.md) | Draft and edit X posts, replies, threads, and content plans. |
 
 Folder names are the entry points. The installer removes old alias symlinks
 only when they point to the corresponding skill in this checkout. Shipping,
-handoff, and whole-codebase untangling require explicit invocation; they are not automatic
-end-of-task steps.
+handoff, unslop, and whole-codebase untangling require explicit invocation;
+they are not automatic end-of-task steps.
 
 ## Temporarily inactive skills
 
