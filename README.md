@@ -53,6 +53,11 @@ security add-generic-password -U -s tims-agent-skills -a treg -w
 python3 scripts/sync-mcp.py --apply
 ```
 
+Claude Code reads the token from the Keychain itself, through a
+`headersHelper`. It runs helpers only in folders you have trusted, so treg won't
+sign in from an untrusted folder. The other agents keep the token in their
+config file, readable only by you.
+
 The script stops with an error, and leaves that agent's file alone, when it
 can't edit a config safely. Its tests run with
 `python3 -m unittest discover -s scripts/tests`.

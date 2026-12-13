@@ -138,23 +138,95 @@ class OpenCode(TempHome):
         self.assertEqual(self.actions()[0][0], "error")
 
 
-class ClaudeCommands(unittest.TestCase):
-    def test_add_json_sends_config_on_stdin(self):
-        ok = subprocess.CompletedProcess([], 0, "", "")
-        with mock.patch.object(sm.subprocess, "run", return_value=ok) as run:
-            sm.claude_mcp(["add-json", "treg", "-", "-s", "user"], "treg", stdin=json.dumps({"t": TOKEN}))
-        argv = run.call_args.args[0]
-        self.assertNotIn(TOKEN, " ".join(argv))
-        self.assertIn(TOKEN, run.call_args.kwargs["input"])
+class ClaudeCommands(TempHome):
+    def setUp(self):
+        super().setUp()
+        self.manifest = json.loads(json.dumps(MANIFEST))
+        self.manifest["servers"]["treg"]["bearer_keychain_account"] = "treg"
+        (self.home / ".claude.json").write_text(json.dumps({"mcpServers": {
+            "treg": {"type": "http", "url": "https://treg.to/mcp/",
+                     "headers": {"Authorization": f"Bearer {TOKEN}"}},
+        }}))
+        which = mock.patch.object(sm.shutil, "which", return_value="/usr/bin/claude")
+        which.start()
+        self.addCleanup(which.stop)
 
-    def test_failure_message_hides_output_and_token(self):
-        failed = subprocess.CompletedProcess([], 1, f"stdout {TOKEN}", f"stderr {TOKEN}")
-        with mock.patch.object(sm.subprocess, "run", return_value=failed):
-            with self.assertRaises(SystemExit) as ctx:
-                sm.claude_mcp(["add-json", "treg", "-", "-s", "user"], "treg", stdin=TOKEN)
-        self.assertNotIn(TOKEN, str(ctx.exception))
-        self.assertIn("treg", str(ctx.exception))
-        self.assertIsNone(ctx.exception.__context__)
+    def run_sync(self, returncodes):
+        results = [subprocess.CompletedProcess([], rc, f"out {TOKEN}", f"err {TOKEN}") for rc in returncodes]
+        with mock.patch.object(sm.subprocess, "run", side_effect=results) as run:
+            sm.sync_claude(self.manifest, True, self.report)
+        return [call.args[0] for call in run.call_args_list]
+
+    def test_token_never_in_argv_and_helper_replaces_static_header(self):
+        calls = self.run_sync([0, 0, 0])  # remove treg, add treg, add colab-mcp
+        self.assertTrue(calls)
+        for argv in calls:
+            self.assertNotIn(TOKEN, " ".join(argv))
+            self.assertNotEqual(argv[-1], "-")  # no stdin: refused inside Claude Code
+        added = json.loads(next(a for a in calls if a[2] == "add-json" and a[3] == "treg")[4])
+        self.assertNotIn("headers", added)
+        self.assertIn("find-generic-password", added["headersHelper"])
+
+    def test_failure_is_reported_without_output_or_token(self):
+        self.run_sync([0, 1, 0])  # removal works, re-add fails
+        errors = [l for l in self.report.lines if l.split()[1] == "error"]
+        self.assertEqual(len(errors), 1)
+        self.assertIn("rerun --apply", errors[0])
+        self.assertNotIn(TOKEN, "\n".join(self.report.lines))
+
+    def test_helper_prints_header_json(self):
+        helper = sm.keychain_headers_helper("treg")
+        fake = helper.replace("/usr/bin/security", "echo").replace(
+            "find-generic-password -s tims-agent-skills -a treg -w", TOKEN)
+        out = subprocess.run(["sh", "-c", fake], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), {"Authorization": f"Bearer {TOKEN}"})
+
+
+class ReviewRound2(TempHome):
+    def codex(self, text):
+        path = self.home / ".codex" / "config.toml"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        return path
+
+    def test_codex_keeps_unrelated_settings_when_dropping_stale_keys(self):
+        path = self.codex('[mcp_servers.treg]\nurl = "https://treg.to/mcp/"\nenabled = false\n'
+                          'command = "stale"\nstartup_timeout_sec = 30\n\n'
+                          f'[mcp_servers.treg.http_headers]\nAuthorization = "Bearer {TOKEN}"\n')
+        sm.sync_codex(MANIFEST, True, self.report)
+        treg = tomllib.loads(path.read_text())["mcp_servers"]["treg"]
+        self.assertNotIn("command", treg)
+        self.assertIs(treg["enabled"], False)
+        self.assertEqual(treg["startup_timeout_sec"], 30)
+
+    def test_stdio_env_is_user_data(self):
+        current = {"command": "uvx", "args": ["x"], "env": {"KEY": "v"}}
+        self.assertFalse(sm.differs(current, {"command": "uvx", "args": ["x"]}))
+
+    def test_comment_between_tokens_does_not_join_them(self):
+        with self.assertRaises(json.JSONDecodeError):
+            sm.load_jsonc('{"x": 1/* note */2}')
+        self.assertEqual(sm.load_jsonc('{"x": /* note */ 2}')[0], {"x": 2})
+
+    def test_unterminated_block_comment_is_an_error(self):
+        with self.assertRaises(json.JSONDecodeError):
+            sm.load_jsonc('{"mcpServers": {}} /* unfinished')
+
+    def test_header_text_inside_multiline_string_is_not_touched(self):
+        original = ('notes = """\n[mcp_servers.\'railway\']\ndelete-me\n"""\n\n'
+                    '[features]\nx = true\n\n[mcp_servers.railway]\ncommand = "railway"\n')
+        path = self.codex(original)
+        sm.sync_codex(MANIFEST, True, self.report)
+        self.assertEqual(path.read_text(), original)
+        self.assertIn("error", [a.split()[1] for a in self.report.lines])
+
+    def test_toml_unicode_escape_in_key(self):
+        self.assertEqual(sm.toml_table_key('["\\U00000066eatures"]'), ["features"])
+        path = self.codex('["\\U00000066eatures"]\nx = true\n\n[mcp_servers.railway]\ncommand = "railway"\n')
+        sm.sync_codex(MANIFEST, True, self.report)
+        doc = tomllib.loads(path.read_text())
+        self.assertEqual(doc["features"], {"x": True})
+        self.assertNotIn("railway", doc["mcp_servers"])
 
 
 if __name__ == "__main__":

@@ -7,13 +7,19 @@ unmanaged and left alone. Changed files are backed up next to the original.
 
 Tokens are read from the macOS Keychain:
   security add-generic-password -U -s tims-agent-skills -a <account> -w
+
+Claude Code reads them itself through a `headersHelper`, so its config never
+holds a token. The other agents have no such hook and get the token written
+into their config file (mode 600).
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -39,12 +45,22 @@ def keychain(account: str) -> str:
     return out.stdout.strip()
 
 
+def keychain_headers_helper(account: str) -> str:
+    """Shell command that prints the Authorization header as JSON for Claude Code.
+
+    `printf` is a shell builtin, so the token is never a process argument.
+    """
+    lookup = shlex.join(["/usr/bin/security", "find-generic-password",
+                         "-s", KEYCHAIN_SERVICE, "-a", account, "-w"])
+    return f"printf '{{\"Authorization\":\"Bearer %s\"}}' \"$({lookup})\""
+
+
 def load_manifest() -> dict:
     data = json.loads(MANIFEST.read_text())
     for name, spec in data["servers"].items():
         if ("url" in spec) == ("command" in spec):
             sys.exit(f"error: server {name} needs exactly one of url or command")
-        account = spec.pop("bearer_keychain_account", None)
+        account = spec.get("bearer_keychain_account")
         if account:
             spec["headers"] = {"Authorization": f"Bearer {keychain(account)}"}
     return data
@@ -63,69 +79,92 @@ def gui_path() -> str:
 
 # --- per-agent renderers: manifest spec -> that agent's entry ----------------
 
+def with_headers(entry: dict, spec: dict, key: str = "headers") -> dict:
+    return {**entry, key: spec["headers"]} if "headers" in spec else entry
+
+
 def render_claude(spec):
     if "url" in spec:
-        return {"type": "http", "url": spec["url"], **({"headers": spec["headers"]} if "headers" in spec else {})}
+        entry = {"type": "http", "url": spec["url"]}
+        if spec.get("bearer_keychain_account"):
+            return {**entry, "headersHelper": keychain_headers_helper(spec["bearer_keychain_account"])}
+        return with_headers(entry, spec)
     return {"type": "stdio", "command": spec["command"], "args": spec.get("args", []), "env": {}}
 
 
 def render_cursor(spec):
     if "url" in spec:
-        return {"url": spec["url"], **({"headers": spec["headers"]} if "headers" in spec else {})}
+        return with_headers({"url": spec["url"]}, spec)
     return {"command": spec["command"], "args": spec.get("args", [])}
 
 
 def render_opencode(spec):
     if "url" in spec:
-        return {"type": "remote", "url": spec["url"], **({"headers": spec["headers"]} if "headers" in spec else {})}
+        return with_headers({"type": "remote", "url": spec["url"]}, spec)
     return {"type": "local", "command": [spec["command"], *spec.get("args", [])]}
 
 
 def render_antigravity(spec):
     if "url" in spec:
-        return {"url": spec["url"], **({"headers": spec["headers"]} if "headers" in spec else {})}
+        return with_headers({"url": spec["url"]}, spec)
     command = shutil.which(spec["command"]) or spec["command"]
     return {"command": command, "args": spec.get("args", []), "env": {"PATH": gui_path()}}
 
 
 def render_codex(spec):
     if "url" in spec:
-        entry = {"url": spec["url"]}
-        if "headers" in spec:
-            entry["http_headers"] = spec["headers"]
-        return entry
+        return with_headers({"url": spec["url"]}, spec, "http_headers")
     return {"command": spec["command"], "args": spec.get("args", [])}
 
 
-# Keys that describe how to reach a server. A managed entry owns all of them, so a
-# stale one (e.g. `command` left behind after switching to `url`) is removed.
-TRANSPORT_KEYS = {"type", "url", "command", "args", "headers", "http_headers", "env", "environment"}
+# --- comparing and merging entries --------------------------------------------
+
+REMOTE_ONLY = {"url", "headers", "http_headers", "headersHelper"}
+LOCAL_ONLY = {"command", "args", "env", "environment", "cwd"}
+HEADER_FORMS = {"headers", "http_headers", "headersHelper"}
+
+
+def stale_keys(current: dict, desired: dict) -> set[str]:
+    """Keys in `current` that contradict the transport `desired` uses.
+
+    Switching between url and command drops the other side's keys, and switching
+    how headers are supplied drops the old form. Anything else (`enabled`,
+    `timeout`, a stdio server's own `env`) belongs to the user and is kept.
+    """
+    stale = set(LOCAL_ONLY if "url" in desired else REMOTE_ONLY)
+    if "url" in desired:
+        stale |= HEADER_FORMS - set(desired)
+    return {k for k in current if k in stale and k not in desired}
 
 
 def differs(current: dict | None, desired: dict) -> bool:
-    """True when a managed key differs or a stale transport key is present.
+    """True when a managed key differs or a contradicting key is present.
 
     A missing key equals an empty dict or list.
     """
     if current is None:
         return True
-    if any(k in TRANSPORT_KEYS and k not in desired for k in current):
+    if stale_keys(current, desired):
         return True
     return any(current.get(k, type(v)() if isinstance(v, (dict, list)) else None) != v
                for k, v in desired.items())
 
 
 def merge_entry(current: dict | None, desired: dict) -> dict:
-    """Replace the transport, keep unrelated keys such as `enabled` or `timeout`."""
-    kept = {k: v for k, v in (current or {}).items() if k not in TRANSPORT_KEYS}
-    return {**kept, **desired}
+    """Apply `desired`, drop contradicting keys, keep everything else."""
+    current = current or {}
+    stale = stale_keys(current, desired)
+    return {**{k: v for k, v in current.items() if k not in stale}, **desired}
 
+
+# --- JSON with comments -------------------------------------------------------
 
 def load_jsonc(text: str) -> tuple[dict, bool]:
     """Parse JSON that may contain comments and trailing commas.
 
-    Returns the data and whether anything (comments, trailing commas) was dropped,
-    so the caller can warn before rewriting the file as plain JSON.
+    Comments become whitespace, so they never join two tokens. Returns the data
+    and whether anything was dropped, so the caller can warn before rewriting
+    the file as plain JSON.
     """
     def scan(src: str, on_code) -> str:
         """Copy string literals verbatim; let on_code handle everything else."""
@@ -144,12 +183,17 @@ def load_jsonc(text: str) -> tuple[dict, bool]:
     def drop_comments(src, i, out):
         if src.startswith("//", i):
             end = src.find("\n", i)
-            return len(src) if end < 0 else end
-        if src.startswith("/*", i):
+            end = len(src) if end < 0 else end
+        elif src.startswith("/*", i):
             end = src.find("*/", i + 2)
-            return len(src) if end < 0 else end + 2
-        out.append(src[i])
-        return i + 1
+            if end < 0:
+                raise json.JSONDecodeError("Unterminated comment", src, i)
+            end += 2
+        else:
+            out.append(src[i])
+            return i + 1
+        out.append(" ")
+        return end
 
     def drop_trailing_commas(src, i, out):
         if src[i] == ",":
@@ -187,7 +231,7 @@ def sync_json(agent, path: Path, key: str, render, manifest, apply, report):
     try:
         data, lossy = load_jsonc(path.read_text()) if path.exists() else ({}, False)
     except json.JSONDecodeError as exc:
-        report.add(agent, "error", f"({path} is not valid JSON: line {exc.lineno}; left unchanged)")
+        report.add(agent, "error", f"({path} is not valid JSON: {exc.msg}, line {exc.lineno}; left unchanged)")
         return
     servers = data.setdefault(key, {})
     changed = False
@@ -226,6 +270,8 @@ def opencode_config(report) -> Path | None:
     return jsonc_path if jsonc_path.exists() else json_path
 
 
+# --- Codex TOML -----------------------------------------------------------------
+
 TOML_KEY_PART = re.compile(r'\s*(?:"((?:[^"\\]|\\.)*)"|\'([^\']*)\'|([A-Za-z0-9_-]+))\s*')
 
 
@@ -240,7 +286,13 @@ def toml_table_key(line: str) -> list[str] | None:
         if not part or part.end() == pos:
             return None
         basic, literal, bare = part.groups()
-        parts.append(json.loads(f'"{basic}"') if basic is not None else literal if literal is not None else bare)
+        if basic is not None:
+            try:  # TOML escapes (\U0000XXXX, ...) differ from JSON's
+                parts.append(tomllib.loads(f'k = "{basic}"')["k"])
+            except tomllib.TOMLDecodeError:
+                return None
+        else:
+            parts.append(literal if literal is not None else bare)
         pos = part.end()
         if pos == len(body):
             return parts
@@ -254,19 +306,37 @@ def codex_server_of(line: str) -> str | None:
     return key[1] if key and len(key) >= 2 and key[0] == "mcp_servers" else None
 
 
-def codex_block(name, entry) -> str:
-    q = json.dumps
-    lines = [f"[mcp_servers.{name}]"]
-    if "url" in entry:
-        lines.append(f"url = {q(entry['url'])}")
-    else:
-        lines.append(f"command = {q(entry['command'])}")
-        lines.append("args = [" + ", ".join(q(a) for a in entry["args"]) + "]")
-    if entry.get("http_headers"):
-        lines.append("")
-        lines.append(f"[mcp_servers.{name}.http_headers]")
-        lines += [f"{k} = {q(v)}" for k, v in entry["http_headers"].items()]
-    return "\n".join(lines) + "\n"
+def toml_key(key: str) -> str:
+    return key if re.fullmatch(r"[A-Za-z0-9_-]+", key) else json.dumps(key)
+
+
+def toml_value(value) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, str):
+        return json.dumps(value)  # JSON escapes are valid TOML basic-string escapes
+    if isinstance(value, list):
+        return "[" + ", ".join(toml_value(v) for v in value) + "]"
+    if isinstance(value, dict):
+        return "{ " + ", ".join(f"{toml_key(k)} = {toml_value(v)}" for k, v in value.items()) + " }"
+    raise TypeError(f"cannot write {type(value).__name__} to TOML")
+
+
+def codex_block(path: list[str], entry: dict) -> str:
+    """A `[mcp_servers.<name>]` table, with nested dicts as sub-tables."""
+    lines = ["[" + ".".join(toml_key(p) for p in path) + "]"]
+    lines += [f"{toml_key(k)} = {toml_value(v)}" for k, v in entry.items() if not isinstance(v, dict)]
+    text = "\n".join(lines) + "\n"
+    for k, v in entry.items():
+        if isinstance(v, dict):
+            text += "\n" + codex_block([*path, k], v)
+    return text
+
+
+def without_empty_servers(doc: dict) -> dict:
+    return {k: v for k, v in doc.items() if not (k == "mcp_servers" and v == {})}
 
 
 def sync_codex(manifest, apply, report):
@@ -275,14 +345,19 @@ def sync_codex(manifest, apply, report):
         report.add(agent, "skipped", f"({path} not found)")
         return
     text = path.read_text()
-    current = tomllib.loads(text).get("mcp_servers", {})
-    replace, append = set(), []
+    try:
+        original = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        report.add(agent, "error", f"({path} is not valid TOML: {exc}; left unchanged)")
+        return
+    current = original.get("mcp_servers", {})
+    replace, entries = set(), {}
     for name, spec in manifest["servers"].items():
         desired = render_codex(spec)
         if differs(current.get(name), desired):
             report.add(agent, "add" if name not in current else "update", name)
             replace.add(name)
-            append.append(codex_block(name, desired))
+            entries[name] = merge_entry(current.get(name), desired)
     for name in manifest["remove"]:
         if name in current:
             report.add(agent, "remove", name)
@@ -298,32 +373,45 @@ def sync_codex(manifest, apply, report):
             skipping = codex_server_of(line) in replace
         if not skipping:
             out.append(line)
-    new = "".join(out).rstrip("\n") + "\n\n" + "\n".join(append)
-    # Refuse to write invalid TOML, or a file whose servers are not what we meant:
-    # servers defined in a form we cannot edit (inline tables, dotted keys) survive.
+    blocks = "\n".join(codex_block(["mcp_servers", n], e) for n, e in entries.items())
+    new = "".join(out).rstrip("\n") + "\n\n" + blocks
+    # Write only if the result is exactly the original with the targeted servers
+    # changed. This refuses edits that would touch anything else, such as
+    # header-like text inside a multi-line string, and servers defined in a form
+    # this editor can't change (inline tables, dotted keys).
+    expected = copy.deepcopy(original)
+    servers = expected.setdefault("mcp_servers", {})
+    for name in replace:
+        servers.pop(name, None)
+    servers.update(copy.deepcopy(entries))
     try:
-        result = tomllib.loads(new).get("mcp_servers", {})
+        result = tomllib.loads(new)
     except tomllib.TOMLDecodeError as exc:
         report.add(agent, "error", f"(edit would produce invalid TOML: {exc}; left unchanged)")
         return
-    stale = [n for n in manifest["remove"] if n in result]
-    wrong = [n for n in manifest["servers"] if n in replace and result.get(n) != render_codex(manifest["servers"][n])]
-    if stale or wrong:
-        report.add(agent, "error", f"(could not edit {', '.join(stale + wrong)} in config.toml; left unchanged)")
+    if without_empty_servers(result) != without_empty_servers(expected):
+        report.add(agent, "error", f"(could not safely edit {', '.join(sorted(replace))} in config.toml; left unchanged)")
         return
     backup(path)
     path.write_text(new)
     os.chmod(path, 0o600)
 
 
-def claude_mcp(args: list[str], name: str, stdin: str | None = None):
+# --- Claude Code ------------------------------------------------------------------
+
+def claude_mcp(args: list[str], name: str):
     """Run `claude mcp ...`. On failure report only the action, server, and exit code.
 
-    Output is never echoed: it could contain a server's headers.
+    Output is never echoed. Arguments never contain tokens: Claude Code gets
+    them through a headersHelper.
     """
-    result = subprocess.run(["claude", "mcp", *args], input=stdin, capture_output=True, text=True)
+    result = subprocess.run(["claude", "mcp", *args], capture_output=True, text=True)
     if result.returncode != 0:
-        sys.exit(f"error: claude mcp {args[0]} {name} failed (exit {result.returncode})")
+        raise ClaudeError(f"claude mcp {args[0]} {name} failed (exit {result.returncode})")
+
+
+class ClaudeError(Exception):
+    pass
 
 
 def sync_claude(manifest, apply, report):
@@ -335,18 +423,32 @@ def sync_claude(manifest, apply, report):
     current = json.loads(config.read_text()).get("mcpServers", {}) if config.exists() else {}
     for name, spec in manifest["servers"].items():
         desired = render_claude(spec)
-        if differs(current.get(name), desired):
-            report.add(agent, "add" if name not in current else "update", name)
-            if apply:
-                if name in current:
-                    claude_mcp(["remove", name, "-s", "user"], name)
-                # JSON goes through stdin so tokens never appear in argv or errors.
-                claude_mcp(["add-json", name, "-", "-s", "user"], name, stdin=json.dumps(desired))
+        if not differs(current.get(name), desired):
+            continue
+        report.add(agent, "add" if name not in current else "update", name)
+        if not apply:
+            continue
+        entry = merge_entry(current.get(name), desired)
+        if entry.get("headers"):
+            # Headers would have to go through argv; refuse rather than risk a leak.
+            report.add(agent, "error", f"({name}: static headers are not passed on the command line; "
+                                       "use bearer_keychain_account)")
+            continue
+        try:
+            if name in current:
+                claude_mcp(["remove", name, "-s", "user"], name)
+            claude_mcp(["add-json", name, json.dumps(entry), "-s", "user"], name)
+        except ClaudeError as exc:
+            note = "; it was removed and must be re-added: rerun --apply" if name in current else ""
+            report.add(agent, "error", f"({exc}{note})")
     for name in manifest["remove"]:
         if name in current:
             report.add(agent, "remove", name)
             if apply:
-                claude_mcp(["remove", name, "-s", "user"], name)
+                try:
+                    claude_mcp(["remove", name, "-s", "user"], name)
+                except ClaudeError as exc:
+                    report.add(agent, "error", f"({exc})")
     for name in sorted(set(current) - set(manifest["servers"]) - set(manifest["remove"])):
         report.add(agent, "unmanaged", name)
 
@@ -372,11 +474,11 @@ def main():
         print(line)
     print()
     if errors:
-        print(f"{len(errors)} agent config(s) left unchanged because of errors above.")
+        print(f"{len(errors)} change(s) not made because of errors above.")
     if not changes:
         print("All agents match mcp/servers.json.")
     elif args.apply:
-        print(f"Applied {len(changes)} change(s). Backups: *.bak-{STAMP}")
+        print(f"Applied {len(changes) - len(errors)} change(s). Backups: *.bak-{STAMP}")
     else:
         print(f"Dry run: {len(changes)} change(s) pending. Re-run with --apply.")
     if errors:
