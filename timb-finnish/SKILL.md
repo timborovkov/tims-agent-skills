@@ -1,11 +1,9 @@
 ---
 name: timb-finnish
 description: >-
-  Write, translate, proofread, and naturalize Finnish text. Use for Finnish
-  prose, website and UI copy, coursework, documents, or requests such as
-  oikolue, korjaa kielioppi, luontevammaksi, or remove the AI feel. Combines
-  Finnish grammar and typography with register-aware editing. Does not apply
-  merely because a project or person is Finnish when the output is another language.
+  Use when writing, translating, proofreading, or polishing Finnish text, or
+  for requests like oikolue, korjaa kielioppi, or luontevammaksi. Skip when
+  the output is in another language.
 ---
 
 # Timb Finnish

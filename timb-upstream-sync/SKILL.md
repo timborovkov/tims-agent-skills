@@ -1,13 +1,8 @@
 ---
 name: timb-upstream-sync
 description: >-
-  Safely syncs a feature branch with upstream/default branch using rebase or
-  merge, resolves textual conflicts, preserves and implements the intent of
-  upstream changes and current-branch changes, validates, tests, and ensures
-  both sets of desired behavior persist in the combined version. Use for "rebase
-  on main," "merge upstream," "sync with main," "resolve conflicts," "update
-  this PR from upstream," or when upstream landed related behavior that the
-  current branch must incorporate. Skip for unrelated ordinary feature work.
+  Use when the user asks to rebase on main, merge upstream, sync a branch,
+  resolve conflicts, or pull upstream changes into a PR.
 ---
 
 # Timb Upstream Sync

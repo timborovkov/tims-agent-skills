@@ -1,6 +1,8 @@
 ---
 name: timb-ship
-description: Clean up, review, validate, commit, push, open a PR, and follow CI and reviews to green. Also runs single stages on request.
+description: >-
+  Use when the user asks to ship, finish, or land a change, or for one step of
+  that: cleanup, validation, commit, push, PR, or CI and review follow-up.
 disable-model-invocation: true
 ---
 

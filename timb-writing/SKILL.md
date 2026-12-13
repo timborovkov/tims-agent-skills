@@ -1,8 +1,8 @@
 ---
 name: timb-writing
 description: >-
-  Draft, proofread, or line-edit English emails, reports, and essays in the
-  author's voice. Skip technical docs, READMEs, PRs, and commit messages.
+  Use when drafting, proofreading, or line-editing English emails, reports, or
+  essays. Skip technical docs, PRs, and commit messages.
 ---
 
 # Timb Writing

@@ -358,7 +358,7 @@ personal-skills/
 ```yaml
 ---
 name: timb-example
-description: Explain when to use this skill and when to skip it.
+description: Use when <the request that should trigger it>. Skip <near misses>.
 ---
 ```
 

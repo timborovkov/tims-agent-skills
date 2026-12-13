@@ -1,12 +1,8 @@
 ---
 name: timb-diff-review
 description: >-
-  Read-only, high-signal review of the current branch or worktree against the
-  merge base with the default branch. Finds introduced bugs, regressions,
-  security and data risks, incomplete requirements, and meaningful test gaps,
-  ranked P0-P3 with confidence and file/line evidence. Use for "review my
-  changes," "review this diff/branch," "pre-merge review," or "check this PR."
-  Does not fix findings unless separately asked.
+  Use when the user asks to review their changes, a diff, a branch, or a PR
+  before merge. Skip when they ask for fixes.
 ---
 
 # Timb Diff Review

@@ -1,9 +1,8 @@
 ---
 name: timb-unslop
 description: >-
-  Cut AI tells from English prose. Use on a draft, document, or message that
-  reads machine-written, or when another writing skill applies it. Skip code,
-  quoted material, and structural rewrites.
+  Use when English prose reads machine-written or the user asks to remove AI
+  tells. Skip code and quoted material.
 ---
 
 # Timb Unslop

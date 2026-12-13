@@ -1,6 +1,8 @@
 ---
 name: timb-untangle-codebase
-description: Restructure a whole codebase in one pass so related code changes together.
+description: >-
+  Use when the user asks to untangle the codebase or do a structural refactor
+  of the whole repo.
 disable-model-invocation: true
 argument-hint: "[optional area or concern to focus on]"
 ---

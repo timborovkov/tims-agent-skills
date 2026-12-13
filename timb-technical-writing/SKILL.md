@@ -1,8 +1,8 @@
 ---
 name: timb-technical-writing
 description: >-
-  Write or review technical prose: docs, RFCs, READMEs, PR descriptions, and
-  commit messages. Skip emails, essays, and product UI strings.
+  Use when writing or reviewing docs, RFCs, READMEs, PR descriptions, or
+  commit messages. Skip emails, essays, and UI strings.
 ---
 
 # Timb Technical Writing

@@ -1,6 +1,8 @@
 ---
 name: timb-handoff-and-follow-up
-description: Prepare a saved, self-contained handoff for another session or agent. Run only when explicitly asked for a handoff or follow-up prompt, not for ordinary status or next-step questions.
+description: >-
+  Use when the user asks for a handoff, a follow-up prompt, or to save context
+  for another session. Skip for ordinary status questions.
 disable-model-invocation: true
 ---
 

@@ -1,6 +1,8 @@
 ---
 name: timb-document-release
-description: Refresh and verify every maintained doc in the repository for a release.
+description: >-
+  Use when the user asks to update all docs for a release or bring the repo's
+  docs up to date.
 disable-model-invocation: true
 ---
 

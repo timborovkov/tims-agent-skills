@@ -1,6 +1,9 @@
 ---
 name: timb-x
-description: Draft and edit X/Twitter posts, replies, quote posts, and threads in the user's voice; choose worthwhile conversations, plan content, review a profile, analyze post performance, and improve reach. Use for the user's X content, including requests to humanize a draft or publish an approved post. Not for general website copy or other social platforms.
+description: >-
+  Use when drafting, editing, planning, or posting X (Twitter) posts, replies,
+  or threads, or reviewing an X profile or post performance. Skip other
+  platforms.
 ---
 
 # Timb X

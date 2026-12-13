@@ -1,11 +1,8 @@
 ---
 name: timb-test-strategy
 description: >-
-  Testing strategy for adding, reviewing, and improving meaningful tests. Use
-  when asked to increase coverage, add tests, review existing tests, set up test
-  commands or GitHub Actions, design unit/integration/E2E/API/DB tests, or add
-  evals for AI and agent workflows. Also use when an agent needs guidance on
-  what to test, how to structure tests, or how to investigate failing tests.
+  Use when adding, reviewing, or fixing tests, raising coverage, setting up
+  test commands or CI, or adding evals for AI features.
 ---
 
 # Timb Test Strategy

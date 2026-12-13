@@ -1,9 +1,8 @@
 ---
 name: timb-in-repo-docs
 description: >-
-  Decide where in-repo docs live and their file format: new docs, package
-  READMEs, markdown-to-HTML conversion, and explicit docs sweeps. Skip ordinary
-  edits to existing TODO, CHANGELOG, AGENTS, CLAUDE, or design files.
+  Use when creating a new doc or package README, converting markdown to HTML,
+  or sweeping a repo's docs. Skip small edits to existing files.
 ---
 
 # Timb In-Repo Docs

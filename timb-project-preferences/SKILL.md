@@ -1,9 +1,9 @@
 ---
 name: timb-project-preferences
 description: >-
-  Opinionated defaults for creating, initializing, or standardizing a repo: stack, tooling, services, docs, deployment, and ops.
-  Use for "set up the project", "standardize this repo", "apply my defaults", or "new app scaffold".
-  Skip for established repos unless the user asks to migrate.
+  Use when creating, scaffolding, or standardizing a project, or choosing its
+  stack, services, or deployment. Skip established repos unless the user asks
+  to migrate.
 ---
 
 # Timb Project Preferences

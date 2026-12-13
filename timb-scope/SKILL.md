@@ -1,9 +1,8 @@
 ---
 name: timb-scope
 description: >-
-  Critique or reshape the structure of a piece of writing. Use for structural
-  feedback, outlining, or rewrites that change the argument, sequence, emphasis,
-  or ending of a draft.
+  Use when the user wants structural feedback, an outline, or a rewrite that
+  changes a draft's argument, order, emphasis, or ending.
 ---
 
 # Timb Scope
