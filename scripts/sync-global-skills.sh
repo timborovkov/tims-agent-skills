@@ -19,17 +19,10 @@ ROOTS=(
 
 # Optional machine-local exclusions: one skill name per line.
 EXCLUDED_FILE="${PERSONAL_SKILLS_EXCLUDED_FILE:-${HOME}/.agents/skills-excluded.txt}"
-SHELF_DIR="${HOME}/.agents/skills-shelf"
 
 is_excluded() {
-  local name="$1" shelved
-  if [[ -f "${EXCLUDED_FILE}" ]] && grep -Fxq "${name}" "${EXCLUDED_FILE}"; then
-    return 0
-  fi
-  for shelved in "${SHELF_DIR}"/*/"${name}"/SKILL.md; do
-    [[ -f "${shelved}" ]] && return 0
-  done
-  return 1
+  local name="$1"
+  [[ -f "${EXCLUDED_FILE}" ]] && grep -Fxq "${name}" "${EXCLUDED_FILE}"
 }
 
 if [[ -d "${HOME}/.hermes" ]]; then
@@ -100,7 +93,7 @@ for root in "${ROOTS[@]}"; do
     name="${entry##*/}"
     [[ "${name}" == .* ]] && continue
     if is_excluded "${name}"; then
-      echo "excluded: ${entry} (locally excluded or shelved)"
+      echo "excluded: ${entry} (locally excluded)"
       continue
     fi
     is_skill "${entry}" || continue

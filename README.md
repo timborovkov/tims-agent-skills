@@ -43,16 +43,29 @@ After pulling updates or changing skills in another tool, run:
 The sync script links every tool to one copy of each skill and refuses to merge
 two real copies with the same name.
 
+MCP servers are shared the same way. [`mcp/servers.json`](mcp/servers.json)
+lists them, and `scripts/sync-mcp.py` writes that list into Claude Code, Codex,
+Cursor, OpenCode, and Antigravity (dry run by default, `--apply` to write). Tokens
+come from the macOS Keychain, never from this repository:
+
+```bash
+security add-generic-password -U -s tims-agent-skills -a treg -w
+python3 scripts/sync-mcp.py --apply
+```
+
+To do all of this and check sign-ins in one go, run `/timb-agent-setup` in Claude
+Code or `$timb-agent-setup` in Codex.
+
 More docs:
 
 - [Recommended third-party skills, MCP servers, and tools](RECOMMENDED.md)
 - [Install in cloud agents](CLOUD-INSTALL.md)
-- [Temporarily inactive skills](SHELF.md)
 
 ## Skills in this repository
 
 | Skill | Use it for |
 |---|---|
+| [timb-agent-setup](timb-agent-setup/SKILL.md) | Sync skills, MCP servers, and CLIs across every local agent and report what needs sign-in. |
 | [timb-ship](timb-ship/SKILL.md) | Finish a change: cleanup, review, validation, docs, commit, PR, and CI/review follow-through. |
 | [timb-diff-review](timb-diff-review/SKILL.md) | Read-only review of introduced defects, with severity, confidence, and file evidence. |
 | [timb-document-release](timb-document-release/SKILL.md) | Refresh every maintained documentation surface for a release. |
@@ -69,7 +82,7 @@ More docs:
 | [timb-scope](timb-scope/SKILL.md) | Critique or rewrite the structure of a draft, from its opening to its ending. |
 | [timb-x](timb-x/SKILL.md) | Draft and edit X posts, replies, threads, and content plans. |
 
-Ship, handoff, document release, and untangle run only when you call them.
+Agent setup, ship, handoff, document release, and untangle run only when you call them.
 The other skills load on their own when a request matches.
 
 ## Add a skill

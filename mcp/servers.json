@@ -1,0 +1,23 @@
+{
+  "$comment": "MCP servers shared by every local agent. Rendered by scripts/sync-mcp.py. No secrets here: tokens come from the macOS Keychain (service tims-agent-skills).",
+  "servers": {
+    "cloudflare": {
+      "url": "https://mcp.cloudflare.com/mcp"
+    },
+    "coderabbit": {
+      "url": "https://mcp.coderabbit.ai/"
+    },
+    "treg": {
+      "url": "https://treg.to/mcp/",
+      "bearer_keychain_account": "treg"
+    },
+    "colab-mcp": {
+      "command": "uvx",
+      "args": ["git+https://github.com/googlecolab/colab-mcp"]
+    }
+  },
+  "remove": ["railway", "hubspot", "shopify"],
+  "skip": {
+    "antigravity": ["colab-mcp"]
+  }
+}
