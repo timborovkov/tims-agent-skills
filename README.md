@@ -53,6 +53,10 @@ security add-generic-password -U -s tims-agent-skills -a treg -w
 python3 scripts/sync-mcp.py --apply
 ```
 
+The script stops with an error, and leaves that agent's file alone, when it
+can't edit a config safely. Its tests run with
+`python3 -m unittest discover -s scripts/tests`.
+
 To do all of this and check sign-ins in one go, run `/timb-agent-setup` in Claude
 Code or `$timb-agent-setup` in Codex.
 

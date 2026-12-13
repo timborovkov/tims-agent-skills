@@ -97,12 +97,73 @@ def render_codex(spec):
     return {"command": spec["command"], "args": spec.get("args", [])}
 
 
+# Keys that describe how to reach a server. A managed entry owns all of them, so a
+# stale one (e.g. `command` left behind after switching to `url`) is removed.
+TRANSPORT_KEYS = {"type", "url", "command", "args", "headers", "http_headers", "env", "environment"}
+
+
 def differs(current: dict | None, desired: dict) -> bool:
-    """True when any managed key differs; a missing key equals an empty dict or list."""
+    """True when a managed key differs or a stale transport key is present.
+
+    A missing key equals an empty dict or list.
+    """
     if current is None:
+        return True
+    if any(k in TRANSPORT_KEYS and k not in desired for k in current):
         return True
     return any(current.get(k, type(v)() if isinstance(v, (dict, list)) else None) != v
                for k, v in desired.items())
+
+
+def merge_entry(current: dict | None, desired: dict) -> dict:
+    """Replace the transport, keep unrelated keys such as `enabled` or `timeout`."""
+    kept = {k: v for k, v in (current or {}).items() if k not in TRANSPORT_KEYS}
+    return {**kept, **desired}
+
+
+def load_jsonc(text: str) -> tuple[dict, bool]:
+    """Parse JSON that may contain comments and trailing commas.
+
+    Returns the data and whether anything (comments, trailing commas) was dropped,
+    so the caller can warn before rewriting the file as plain JSON.
+    """
+    def scan(src: str, on_code) -> str:
+        """Copy string literals verbatim; let on_code handle everything else."""
+        out, i, n = [], 0, len(src)
+        while i < n:
+            if src[i] == '"':
+                j = i + 1
+                while j < n and src[j] != '"':
+                    j += 2 if src[j] == "\\" else 1
+                out.append(src[i:j + 1])
+                i = j + 1
+            else:
+                i = on_code(src, i, out)
+        return "".join(out)
+
+    def drop_comments(src, i, out):
+        if src.startswith("//", i):
+            end = src.find("\n", i)
+            return len(src) if end < 0 else end
+        if src.startswith("/*", i):
+            end = src.find("*/", i + 2)
+            return len(src) if end < 0 else end + 2
+        out.append(src[i])
+        return i + 1
+
+    def drop_trailing_commas(src, i, out):
+        if src[i] == ",":
+            j = i + 1
+            while j < len(src) and src[j].isspace():
+                j += 1
+            if j < len(src) and src[j] in "}]":
+                return i + 1
+        out.append(src[i])
+        return i + 1
+
+    stripped = scan(scan(text, drop_comments), drop_trailing_commas)
+    data = json.loads(stripped) if stripped.strip() else {}
+    return data, stripped != text
 
 
 # --- writers ------------------------------------------------------------------
@@ -123,7 +184,11 @@ def sync_json(agent, path: Path, key: str, render, manifest, apply, report):
     if not path.parent.exists():
         report.add(agent, "skipped", f"({path.parent} not found)")
         return
-    data = json.loads(path.read_text()) if path.exists() else {}
+    try:
+        data, lossy = load_jsonc(path.read_text()) if path.exists() else ({}, False)
+    except json.JSONDecodeError as exc:
+        report.add(agent, "error", f"({path} is not valid JSON: line {exc.lineno}; left unchanged)")
+        return
     servers = data.setdefault(key, {})
     changed = False
     skip = set(manifest.get("skip", {}).get(agent, []))
@@ -133,7 +198,7 @@ def sync_json(agent, path: Path, key: str, render, manifest, apply, report):
         desired = render(spec)
         if differs(servers.get(name), desired):
             report.add(agent, "add" if name not in servers else "update", name)
-            servers[name] = {**servers.get(name, {}), **desired}
+            servers[name] = merge_entry(servers.get(name), desired)
             changed = True
     for name in manifest["remove"]:
         if name in servers:
@@ -142,6 +207,8 @@ def sync_json(agent, path: Path, key: str, render, manifest, apply, report):
             changed = True
     for name in sorted(set(servers) - set(manifest["servers"])):
         report.add(agent, "unmanaged", name)
+    if changed and lossy:
+        report.add(agent, "warning", f"(comments in {path.name} are dropped on write; a backup is kept)")
     if changed and apply:
         if path.exists():
             backup(path)
@@ -149,7 +216,42 @@ def sync_json(agent, path: Path, key: str, render, manifest, apply, report):
         os.chmod(path, 0o600)
 
 
-CODEX_HEADER = re.compile(r'^\s*\[\s*mcp_servers\.(?:"([^"]+)"|([A-Za-z0-9_-]+))\s*[\].]')
+def opencode_config(report) -> Path | None:
+    """The global OpenCode file to manage. OpenCode merges both if both exist."""
+    base = HOME / ".config" / "opencode"
+    json_path, jsonc_path = base / "opencode.json", base / "opencode.jsonc"
+    if json_path.exists() and jsonc_path.exists():
+        report.add("opencode", "error", "(both opencode.json and opencode.jsonc exist; merge them into one)")
+        return None
+    return jsonc_path if jsonc_path.exists() else json_path
+
+
+TOML_KEY_PART = re.compile(r'\s*(?:"((?:[^"\\]|\\.)*)"|\'([^\']*)\'|([A-Za-z0-9_-]+))\s*')
+
+
+def toml_table_key(line: str) -> list[str] | None:
+    """Dotted key of a `[table]` or `[[array]]` header line, or None if not a header."""
+    m = re.match(r"\s*\[\[?(.*?)\]\]?\s*(?:#.*)?$", line)
+    if not m:
+        return None
+    body, parts, pos = m.group(1), [], 0
+    while True:
+        part = TOML_KEY_PART.match(body, pos)
+        if not part or part.end() == pos:
+            return None
+        basic, literal, bare = part.groups()
+        parts.append(json.loads(f'"{basic}"') if basic is not None else literal if literal is not None else bare)
+        pos = part.end()
+        if pos == len(body):
+            return parts
+        if body[pos] != ".":
+            return None
+        pos += 1
+
+
+def codex_server_of(line: str) -> str | None:
+    key = toml_table_key(line)
+    return key[1] if key and len(key) >= 2 and key[0] == "mcp_servers" else None
 
 
 def codex_block(name, entry) -> str:
@@ -193,15 +295,35 @@ def sync_codex(manifest, apply, report):
     out, skipping = [], False
     for line in text.splitlines(keepends=True):
         if line.lstrip().startswith("["):
-            m = CODEX_HEADER.match(line)
-            skipping = bool(m and (m.group(1) or m.group(2)) in replace)
+            skipping = codex_server_of(line) in replace
         if not skipping:
             out.append(line)
     new = "".join(out).rstrip("\n") + "\n\n" + "\n".join(append)
-    tomllib.loads(new)  # refuse to write invalid TOML
+    # Refuse to write invalid TOML, or a file whose servers are not what we meant:
+    # servers defined in a form we cannot edit (inline tables, dotted keys) survive.
+    try:
+        result = tomllib.loads(new).get("mcp_servers", {})
+    except tomllib.TOMLDecodeError as exc:
+        report.add(agent, "error", f"(edit would produce invalid TOML: {exc}; left unchanged)")
+        return
+    stale = [n for n in manifest["remove"] if n in result]
+    wrong = [n for n in manifest["servers"] if n in replace and result.get(n) != render_codex(manifest["servers"][n])]
+    if stale or wrong:
+        report.add(agent, "error", f"(could not edit {', '.join(stale + wrong)} in config.toml; left unchanged)")
+        return
     backup(path)
     path.write_text(new)
     os.chmod(path, 0o600)
+
+
+def claude_mcp(args: list[str], name: str, stdin: str | None = None):
+    """Run `claude mcp ...`. On failure report only the action, server, and exit code.
+
+    Output is never echoed: it could contain a server's headers.
+    """
+    result = subprocess.run(["claude", "mcp", *args], input=stdin, capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.exit(f"error: claude mcp {args[0]} {name} failed (exit {result.returncode})")
 
 
 def sync_claude(manifest, apply, report):
@@ -217,14 +339,14 @@ def sync_claude(manifest, apply, report):
             report.add(agent, "add" if name not in current else "update", name)
             if apply:
                 if name in current:
-                    subprocess.run(["claude", "mcp", "remove", name, "-s", "user"], check=True, capture_output=True)
-                subprocess.run(["claude", "mcp", "add-json", name, json.dumps(desired), "-s", "user"],
-                               check=True, capture_output=True)
+                    claude_mcp(["remove", name, "-s", "user"], name)
+                # JSON goes through stdin so tokens never appear in argv or errors.
+                claude_mcp(["add-json", name, "-", "-s", "user"], name, stdin=json.dumps(desired))
     for name in manifest["remove"]:
         if name in current:
             report.add(agent, "remove", name)
             if apply:
-                subprocess.run(["claude", "mcp", "remove", name, "-s", "user"], check=True, capture_output=True)
+                claude_mcp(["remove", name, "-s", "user"], name)
     for name in sorted(set(current) - set(manifest["servers"]) - set(manifest["remove"])):
         report.add(agent, "unmanaged", name)
 
@@ -239,19 +361,26 @@ def main():
     sync_claude(manifest, args.apply, report)
     sync_codex(manifest, args.apply, report)
     sync_json("cursor", HOME / ".cursor" / "mcp.json", "mcpServers", render_cursor, manifest, args.apply, report)
-    sync_json("opencode", HOME / ".config" / "opencode" / "opencode.json", "mcp", render_opencode, manifest, args.apply, report)
+    opencode = opencode_config(report)
+    if opencode:
+        sync_json("opencode", opencode, "mcp", render_opencode, manifest, args.apply, report)
     sync_json("antigravity", HOME / ".gemini" / "config" / "mcp_config.json", "mcpServers", render_antigravity, manifest, args.apply, report)
 
     changes = [l for l in report.lines if l.split()[1] in ("add", "update", "remove")]
+    errors = [l for l in report.lines if l.split()[1] == "error"]
     for line in report.lines:
         print(line)
     print()
+    if errors:
+        print(f"{len(errors)} agent config(s) left unchanged because of errors above.")
     if not changes:
         print("All agents match mcp/servers.json.")
     elif args.apply:
         print(f"Applied {len(changes)} change(s). Backups: *.bak-{STAMP}")
     else:
         print(f"Dry run: {len(changes)} change(s) pending. Re-run with --apply.")
+    if errors:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
