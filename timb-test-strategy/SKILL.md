@@ -8,7 +8,7 @@ description: >-
   what to test, how to structure tests, or how to investigate failing tests.
 ---
 
-# Timb test strategy
+# Timb Test Strategy
 
 Test behavior deeply enough to trust the system. "Tests should be coupled to the behavior of code and decoupled from the structure of code." (Kent Beck)
 

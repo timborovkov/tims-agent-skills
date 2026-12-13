@@ -9,7 +9,7 @@ description: >-
   Does not fix findings unless separately asked.
 ---
 
-# Timb diff review
+# Timb Diff Review
 
 Review the change, not the author. Optimize for defects the author would act on.
 

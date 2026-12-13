@@ -6,7 +6,7 @@ description: >-
   Skip for established repos unless the user asks to migrate.
 ---
 
-# Timb project preferences
+# Timb Project Preferences
 
 Apply these defaults when the user hasn't chosen another stack. The user's preferences override them; existing project conventions win unless the user asks to migrate.
 

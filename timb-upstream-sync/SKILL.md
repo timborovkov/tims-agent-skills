@@ -10,7 +10,7 @@ description: >-
   current branch must incorporate. Skip for unrelated ordinary feature work.
 ---
 
-# Timb upstream sync
+# Timb Upstream Sync
 
 Integrate upstream without losing intent. Preserve and implement the meaning of upstream changes alongside the current branch; a green merge that drops or half-implements a requirement from either side is a failed merge. Run in order.
 

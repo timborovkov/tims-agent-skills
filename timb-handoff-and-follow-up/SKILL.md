@@ -4,7 +4,7 @@ description: Prepare a saved, self-contained handoff for another session or agen
 disable-model-invocation: true
 ---
 
-# Handoff
+# Timb Handoff and Follow-Up
 
 This is an explicitly invoked command, packaged as a skill for portability.
 Prepare context for the next session; do not automatically merge, push, run a
