@@ -22,7 +22,8 @@ Use the latest stable dependencies and each framework's current conventions; nev
 
 ## References
 
-- Repo shape, commands, lint/format, CI, agent and docs files, `.gitignore`: [repo-structure.md](references/repo-structure.md)
+- Repo shape, commands, lint/format, agent and docs files, `.gitignore`: [repo-structure.md](references/repo-structure.md)
+- GitHub settings, branch protection, merge rules, stacked PRs, CI tiers: [github-ci.md](references/github-ci.md)
 - Frontend framework choice, TypeScript, UI, state, tests: [frontend.md](references/frontend.md)
 - AI/model stack: [ai-stack.md](references/ai-stack.md)
 - Auth, database, ORM, storage, env, `dev:wipe`: [backend-data.md](references/backend-data.md)

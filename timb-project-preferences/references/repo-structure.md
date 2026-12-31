@@ -6,7 +6,7 @@
 - Commands: `bun run validate` (full local gate), `bun run test`, plus focused lint, format check, typecheck, build, and app-specific commands.
 - Strict ESLint for TypeScript/React/Next.js; lint errors fail CI, no warning-only drift, narrowly scoped disables only with a reason.
 - Prettier enforced: config, ignore file, check command in `bun run validate`, optional write command.
-- GitHub Actions CI runs the same commands as local: lockfile-enforced install, lint, Prettier check, typecheck, tests, and build, all before merge.
+- GitHub Actions CI runs the same commands as local: lockfile-enforced install, lint, Prettier check, typecheck, tests, and build, all before merge. Which tests run for which branch is in [github-ci.md](github-ci.md).
 - `AGENTS.md` for agent instructions; `CLAUDE.md` as an alias or near-identical companion, including the contribution workflow.
 - Root `README.md` (mandatory): purpose, project structure, apps/packages, setup, commands, environment handling, tests, docs entry points, deployment shape, contribution flow. READMEs for major packages/apps too.
 - `CONTRIBUTING.md` (mandatory for non-trivial repos): setup, commands, branch/PR flow, validation, CI, review responses, docs/TODO rules, release/deploy notes.
