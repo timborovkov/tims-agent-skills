@@ -38,7 +38,7 @@
 ## E2E and browser testing
 
 - Next.js/public apps should have Playwright E2E coverage for auth, critical user journeys, payments/billing, forms, AI chat flows, and destructive confirmations.
-- E2E tests should use documented test users/env vars and run in CI when stable enough.
+- E2E tests should use documented test users/env vars and run in CI when stable enough: a smoke set on PRs into `main`, the full suite before `production` (see [github-ci.md](github-ci.md)).
 - Add accessibility and keyboard-navigation checks for critical flows.
 
 ## File and malware scanning
